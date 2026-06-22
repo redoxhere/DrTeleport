@@ -1,0 +1,134 @@
+
+prefix: "&7[&#10ACFBDrTeleport&7] "
+
+no-permission: "&#FB3600You do not have permission to use this command"
+player-not-found: "&#FB3600Player &#10ACFB%player% &#FB3600not found"
+
+rtp:
+  usage: "&#FB3600Usage: &f/rtp &#10ACFBworld <world> [player]"
+  searching: "&fSearching for a safe location..."
+  success: "&fRandomly teleported to &#10ACFB%x%, %z% &fin &#10ACFB%world%"
+  failed: "&#FB3600Could not find a safe location. Please try again."
+  cooldown: "&#FB3600Please wait &#10ACFB%time%s &fbefore using RTP again."
+  invalid-world: "&#FB3600World &#10ACFB%world% &#FB3600does not exist."
+  no-world-permission: "&#FB3600You do not have permission to RTP in &#10ACFB%world%"
+  teleport:
+    timer: "&fTeleporting in &#10ACFB%time% &fseconds... &7Don't move!"
+    cancelled-move: "&#FB3600Teleport cancelled because you moved"
+    already-teleporting: "&#FB3600You already have a pending teleport!"
+
+teleport:
+  unsafe-location: "&#FB3600This location is unsafe! Teleporting here could be dangerous.\n&7Type the command again within one minute to teleport anyway"
+  unsafe-bypassed: "&#FB3600Bypassing safety check and teleporting to unsafe location"
+  no-permission: "&#FB3600You do not have permission to use this command"
+
+  tpa:
+    usage: "&#FB3600Usage: &f/tpa &#10ACFB<player>"
+    self: "&#FB3600You cannot send a teleport request to yourself"
+    cooldown: "&#FB3600You must wait &#10ACFB%time% &#FB3600seconds before sending another request"
+    already-sent: "&#FB3600You already have an outgoing teleport request"
+    target-has-request: "&#10ACFB%player% &#FB3600already has a pending teleport request"
+    target-toggled-off: "&#10ACFB%player% &#FB3600is not accepting tpa requests right now"
+    request-sent: "&fTeleport request sent to &#10ACFB%player%&f"
+      # I am not lazy, ok? u can make these request-bodies multi-line using this formate
+      # request-received-body: |
+      #   &7&m-----------------------------------
+      #   &#10ACFB&lINCOMING TPA REQUEST
+
+    #   &7Tpa request from &#10ACFB%player%
+
+    #   <&7[&#FB3600&lDENY&7]>{/tpdeny}(&#FB3600&lCLICK TO DENY\n&7Reject teleport request from\n&#10ACFB%player%)  &f&l|  <&7[&#10ACFB&lACCEPT&7]>{/tpaccept}(&#10ACFB&lCLICK TO ACCEPT\n&7Accept teleport request from\n&#10ACFB%player%)
+    #   &7&m-----------------------------------
+    request-sent-body: "&7[&#10ACFBDrTeleport&7] &fTo cancel this tpa request, <&#FB3600Click here&#FB3600>{/tpacancel}(&fClick to cancel) "
+    request-received-body: "&7[&#10ACFBDrTeleport&7] &fTo accept this request, <&#10ACFBClick here>{/tpaccept %player%}(&fClick to accept)"
+
+    expired-sender: "&#FB3600Your teleport request to &#10ACFB%player% &#FB3600has expired"
+    expired-target: "&#FB3600The teleport request from &#10ACFB%player% &#FB3600has expired"
+
+  tpahere:
+    usage: "&#FB3600Usage: &f/tpahere &#10ACFB<player>"
+    self: "&#FB3600You cannot request to teleport yourself to your location"
+    request-sent: "&fTeleport-here request sent to &#10ACFB%player%&f"
+    request-sent-body: "&7[&#10ACFBDrTeleport&7] &fTo cancel this tpa request, <&#FB3600Click here&#FB3600>{/tpacancel}(&fClick to cancel) "
+    request-received-body: "&7[&#10ACFBDrTeleport&7] &fTo accept this request, <&#10ACFBClick here>{/tpaccept %player%}(&fClick to accept)"
+
+  tpahereall:
+    request-sent: "&fRequesting &#10ACFBall players &fto teleport to your location"
+
+  accept:
+    no-request: "&#FB3600You do not have any pending teleport requests"
+    requester-offline: "&#FB3600The player who sent the request is no longer online"
+    accepted-tpa: "&fYou have accepted the teleport request from &#10ACFB%player%&f"
+    accepted-tpahere: "&fYou have accepted the teleport-here request from &#10ACFB%player%&f"
+    request-accepted: "&#10ACFB%player% &fhas accepted your teleport request"
+    request-accepted-tpahere: "&#10ACFB%player% &fhas accepted your teleport-here request"
+
+  deny:
+    no-request: "&#FB3600You do not have any pending teleport requests"
+    denied-request: "&#FB3600You have denied the teleport request"
+    request-denied: "&#FB3600%player% &#FB3600has denied your teleport request"
+
+  cancel:
+    no-pending-request: "&#FB3600You don't have an outgoing teleport request"
+    cancelled: "&#FB3600You have cancelled your teleport request"
+    request-cancelled: "&#10ACFB%player% &#FB3600has cancelled their teleport request"
+
+  back:
+    no-location: "&#FB3600You don't have any location to go back to"
+    success: "&fTeleporting you back to your previous location"
+    death-location-saved: "&fYour death location has been saved. Use &#10ACFB/back &fto return"
+
+  delay:
+    starting: "&fTeleporting in &#10ACFB%time% &fseconds... &7Don't move!"
+    success: "&fTeleported successfully"
+    cancelled-move: "&#FB3600Teleport cancelled because you moved"
+
+  unsafe:
+    warning: "&#FB3600Warning! The destination is unsafe."
+    inform-initiator: "&#FB3600The destination for &#10ACFB%player% &#FB3600is unsafe. Please confirm the teleport"
+    confirm-prompt: "&#10ACFB%player%&#FB3600's destination is unsafe. Click below to confirm"
+    confirm-button: "<&7[&#10ACFB&lCONFIRM TELEPORT&7]>{/tpconfirm}(&#10ACFB&lCLICK TO CONFIRM\n&7Force teleport anyway)"
+
+homes:
+  no-permission: "&#FB3600You do not have permission to use this command"
+  admin-permission: "&#FB3600You do not have permission for this admin action"
+  teleport:
+    success: "&fTeleported to home &#10ACFB%name%&f"
+    not-found: "&#FB3600Could not find a home named &#10ACFB%name%&#FB3600"
+    timer: "&fTeleporting in &#10ACFB%time% &fseconds... &7Don't move!"
+    cancelled-move: "&#FB3600Teleport cancelled because you moved"
+  create:
+    success: "&fSuccessfully created home &#10ACFB%name%&f"
+    limit-reached: "&#FB3600You have reached your home limit of &#10ACFB%limit%&#FB3600"
+    name-exists: "&#FB3600You already have a home named &#10ACFB%name%&#FB3600"
+    invalid-name: "&#FB3600Home names can only contain letters, numbers, and underscores"
+    enter-name: "&7Please type a name for your new home in chat, or type &#FB3600'cancel' &7to stop"
+    cancelled: "&#FB3600Home creation cancelled"
+  delete:
+    success: "&fSuccessfully deleted home &#10ACFB%name%&f"
+    success-other: "&fSuccessfully deleted home &#10ACFB%name% &ffor player &#10ACFB%player%&f"
+    usage: "&#FB3600Usage: &f/delhome &#10ACFB<name>"
+
+warps:
+  no-permission: "&#FB3600You do not have permission to use this command"
+  teleport:
+    success: "&fTeleported to warp &#10ACFB%name%&f"
+    not-found: "&#FB3600Could not find a warp named &#10ACFB%name%&#FB3600"
+    timer: "&fTeleporting in &#10ACFB%time% &fseconds... &7Don't move!"
+    cancelled-move: "&#FB3600Teleport cancelled because you moved"
+  password:
+    prompt: "&#10ACFB%name% &7is password protected. Please type the password in chat or type &#FB3600'cancel'&7"
+    incorrect: "&#FB3600Incorrect password"
+    cancelled: "&#FB3600Password entry cancelled"
+  create:
+    success: "&fSuccessfully created warp &#10ACFB%name%&f"
+    limit-reached: "&#FB3600You have reached your warp limit of &#10ACFB%limit%&#FB3600"
+    name-exists: "&#FB3600A warp named &#10ACFB%name% &#FB3600already exists"
+    invalid-name: "&#FB3600Warp names can only contain letters, numbers, and underscores"
+    enter-name: "&7Type a name for your new warp in chat.\n&7Optionally, add properties like this:\n&#10ACFB<name> pass:<password> desc:<description> alias:<command>"
+    cancelled: "&#FB3600Warp creation cancelled"
+    usage: "&#FB3600Usage: &f/setwarp &#10ACFB<name> [pass:<password>] [desc:<description>] [alias:<command>]"
+  delete:
+    success: "&fSuccessfully deleted warp &#10ACFB%name%&f"
+    not-owner: "&#FB3600You cannot delete a warp you don't own"
+    usage: "&#FB3600Usage: &f/delwarp &#10ACFB<name>"

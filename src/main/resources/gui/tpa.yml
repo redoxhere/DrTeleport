@@ -1,0 +1,55 @@
+# GUI Configuration for Teleport Feature
+# This file defines the confirmation menu for TPA actions.
+
+confirmation-menu:
+  title: "&8ᴄᴏɴꜰɪʀᴍ ʀᴇQᴜᴇꜱᴛ"
+  size: 27
+  fill-border: false # Fills empty slots with gray panes
+
+  items:
+    # The Red Cancel Button (Slot 10 in screenshot)
+    cancel-button:
+      slot: 10
+      material: "RED_STAINED_GLASS_PANE"
+      name: "&#FB3600ᴄᴀɴᴄᴇʟ"
+      lore:
+        - "&fClick to cancel"
+      glow: false
+
+    # The Green Confirm Button (Slot 16 in screenshot)
+    confirm-button:
+      slot: 16
+      material: "LIME_STAINED_GLASS_PANE"
+      name: "&#00FB40ᴄᴏɴꜰɪʀᴍ"
+      lore:
+        - "&f%action_lore%"
+      # Lore is dynamic: "Click to send request" or "Click to accept request"
+      glow: false
+
+    # The Location/World Info (Slot 12 - Grass Block)
+    location-item:
+      slot: 12
+      material: "GRASS_BLOCK"
+      name: "&#24FB75ʟᴏᴄᴀᴛɪᴏɴ"
+      lore:
+        - "&#24FB75&l| &fWorld: &f%world%"
+        - "&#24FB75&l| &fx: &#24FB75%x% &fʏ: &#24FB75%y% &fᴢ: &#24FB75%z%"
+      glow: false
+
+    # The Target Player Head (Slot 13)
+    player-head:
+      slot: 13
+      material: "TARGET"
+      name: "&#10ACFBɴᴀᴍᴇ"
+      lore:
+        - "&#10ACFB&l| &fᴘʟᴀʏᴇʀ ɴᴀᴍᴇ: &#10ACFB%player%"
+      glow: false
+
+    # The Ping Info (Slot 14 - Feather, replacing Region)
+    ping-item:
+      slot: 14
+      material: "FEATHER"
+      name: "&#D4D4FBᴘɪɴɢ"
+      lore:
+        - "&#D4D4FB&l| &fᴘʟᴀʏᴇʀ ᴘɪɴɢ: &#D4D4FB%ping% &fᴍꜱ"
+      glow: false

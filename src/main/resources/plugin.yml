@@ -1,0 +1,185 @@
+name: DrTeleport
+version: '${project.version}'
+main: dev.drkvoid.manager.main
+api-version: '1.21'
+load: STARTUP
+authors: [ DrkVoid ]
+depend: [ Multiverse-Core, Essentials ]
+description: A multi-purpose minecraft plugin
+commands:
+  homes:
+    description: Opens the main homes menu.
+    permission: drteleport.homes.use
+  adminhome:
+    description: Opens the admin homes menu.
+    permission: drteleport.homes.admin
+  home:
+    description: Teleports to a specific home.
+    aliases: [gohome]
+    permission: drteleport.homes.use
+  delhome:
+    description: Deletes one of your homes.
+    aliases: [deletehome, rmhome]
+    permission: drteleport.homes.use
+  # Warps Commands
+  warp:
+    description: Opens the warps menu or teleports to a warp.
+    aliases: [gowarp]
+    permission: drteleport.warps.use
+  warps:
+    description: Opens the warps menu or teleports to a warp.
+    permission: drteleport.warps.use
+  setwarp:
+    description: Creates a new warp at your location.
+    aliases: [createwarp]
+    permission: drteleport.warps.create
+  delwarp:
+    description: Deletes a warp.
+    aliases: [deletewarp, rmwarp]
+    permission: drteleport.warps.delete
+  # Teleport Commands
+  tpa:
+    description: Sends a teleport request to a player or opens TPA menu.
+    aliases: [asktpa, sendtpa, tprequest]
+    permission: drteleport.tpa
+  tpahere:
+    description: Requests a player to teleport to you.
+    aliases: [tpah, tphere]
+    permission: drteleport.tpahere
+  tpahereall:
+    description: Requests all players to teleport to you.
+    permission: drteleport.tpahere.all
+  tpaccept:
+    description: Accepts a teleport request.
+    aliases: [tpyes, tpaaccept]
+  tpdeny:
+    description: Denies a teleport request.
+    aliases: [tpno, tpadeny]
+  tpacancel:
+    description: Cancels your outgoing teleport request.
+    aliases: [tpcancel]
+  tpatoggle:
+    description: Toggles receiving TPA requests.
+    aliases: [tptoggle]
+    permission: drteleport.tpa
+  back:
+    description: Teleports you to your last location (death or teleport).
+    permission: drteleport.back.*
+  # RTP
+  rtp:
+    description: Teleports you to a random location.
+    aliases: [wild, randomtp]
+    permission: drteleport.rtp
+  # Utils
+  import:
+    description: Import data from EssentialsX.
+    permission: drteleport.admin
+  drteleport:
+    description: Main command for administrative functions.
+    permission: drteleport.admin
+    aliases: [dt]
+    permission-message: You don't have permission to use this command!
+
+permissions:
+  drteleport.*:
+    description: Gives access to all DrTeleport features.
+    default: op
+  # Homes Permissions
+  drteleport.homes.*:
+    description: Gives access to all Homes features.
+    default: op
+    children:
+      drteleport.homes.use: true
+      drteleport.homes.create: true
+      drteleport.homes.admin: true
+      drteleport.homes.bypasscooldown: true
+  drteleport.homes.use:
+    description: Allows teleporting to a home.
+    default: true
+  drteleport.homes.create:
+    description: Allows creating a new home.
+    default: true
+  drteleport.homes.admin:
+    description: Allows administrative home features.
+    default: op
+  drteleport.homes.bypasscooldown:
+    description: Bypasses home teleport cooldown.
+    default: op
+  drteleport.homes.create.*:
+    description: Allows creating unlimited homes.
+    default: op
+  # Warps Permissions
+  drteleport.warps.*:
+    description: Gives access to all Warps features.
+    default: op
+    children:
+      drteleport.warps.use: true
+      drteleport.warps.create: true
+      drteleport.warps.delete: true
+      drteleport.warps.bypasscooldown: true
+  drteleport.warps.use:
+    description: Allows teleporting to a warp.
+    default: op
+  drteleport.warps.create:
+    description: Allows creating a new warp.
+    default: op
+  drteleport.warps.delete:
+    description: Allows deleting a warp.
+    default: op
+  drteleport.warps.bypasscooldown:
+    description: Bypasses warp teleport cooldown.
+    default: op
+
+  # Teleport Permissions
+  drteleport.tpa:
+    description: Allows using TPA features.
+    default: true
+  drteleport.tpahere:
+    description: Allows using TPA Here.
+    default: op
+  drteleport.tpahere.all:
+    description: Allows using TPA Here All.
+    default: op
+  drteleport.tpa.bypassdelay:
+    description: Bypasses the TPA delay.
+    default: op
+  drteleport.tpa.bypasscooldown:
+    description: Bypasses the TPA cooldown.
+    default: op
+  drteleport.back.*:
+    description: Allows using the back command.
+    default: true
+    children:
+      drteleport.back.teleport: true
+      drteleport.back.death: true
+  drteleport.back.teleport:
+    description: Allows going back to the last teleport location.
+    default: true
+  drteleport.back.death:
+    description: Allows going back to the last death location.
+    default: true
+
+  # RTP Permissions
+  drteleport.rtp:
+    description: Allows using /rtp
+    default: true
+  drteleport.rtp.others:
+    description: Allows using /rtp on other players
+    default: op
+  drteleport.rtp.bypasscooldown:
+    description: Bypasses the RTP cooldown.
+    default: op
+  drteleport.rtp.bypassdelay:
+    description: Bypasses the RTP teleport delay
+    default: op
+  drteleport.rtp.world.*:
+    description: Allows RTP in all worlds
+    default: op
+
+  # Admin
+  drteleport.admin:
+    description: Allows access to administrative commands.
+    default: op
+  drteleport.reload:
+    description: Allows reloading the plugin configuration.
+    default: op

@@ -1,0 +1,135 @@
+# GUI Configuration for Warps Feature
+# This file defines all GUI configurations for the warps feature
+# Supports placeholders: %player%, %name%, %owner%, %date%, %page%, %maxpage%
+
+main:
+  title: "&8ᴡᴀʀᴘꜱ ᴍᴇɴᴜ"
+  size: 27
+  border:
+    enabled: true
+    material: "GRAY_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+  items:
+    create-button:
+      slot: 11
+      material: "HEAD_MANAGER_CREATE"
+      name: "&#FBDE13ᴄʀᴇᴀᴛᴇ ᴡᴀʀᴘ"
+      lore:
+        - "&#FBDE13&l| &fClick to set a new public warp"
+        - "&#FBDE13&l| &fat your current location"
+      glow: false
+    all-warps-button:
+      slot: 13
+      material: "HEAD_MANAGER_GLOBAL"
+      name: "&#09C7FBɢʟᴏʙᴀʟ ᴡᴀʀᴘꜱ"
+      lore:
+        - "&#09C7FB&l| &fClick to view all server warps"
+      glow: false
+    my-warps-button:
+      slot: 15
+      material: "HEAD_MANAGER_WARP_MAIN"
+      name: "&#678DC1ᴍʏ ᴡᴀʀᴘꜱ"
+      lore:
+        - "&#678DC1&l| &fClick to view your personal warps"
+      glow: false
+
+all-warps-list:
+  title: "&8ᴀʟʟ ᴡᴀʀᴘꜱ (ᴘᴀɢᴇ &#8948FF%page%&8/%maxpage%)"
+  size: 54
+  navigation:
+    previous-page:
+      slot: 48
+      material: "HEAD_MANAGER_PREVIOUS_PAGE"
+      name: "&a&lPrevious Page"
+      lore: ["&7Click to go to previous page"]
+      glow: false
+    next-page:
+      slot: 50
+      material: "HEAD_MANAGER_NEXT_PAGE"
+      name: "&a&lNext Page"
+      lore: ["&7Click to go to next page"]
+      glow: false
+    back-button:
+      slot: 49
+      material: "HEAD_MANAGER_BACK"
+      name: "&c&lBack"
+      lore: ["&7Click to go back"]
+      glow: false
+  warp-item:
+    material: "HEAD_MANAGER_WARP_ICON"
+    name: "&#8948FF%name%"
+    lore:
+      - "&#8948FF&l| &fᴏᴡɴᴇʀ: &#8948FF%owner%"
+      - "&#8948FF&l| &fᴄʀᴇᴀᴛᴇᴅ: &#8948FF%date%"
+      - "%description_lore%"
+      - "%password_lore%"
+      - ""
+      - "&fLeft-Click to Teleport"
+      - "%delete_lore%"
+    password-required-lore: " \n&#FF3801⚠ &fThis warp requires a password."
+    delete-lore: "&fShift + Right-Click to Delete"
+    left-click-action: "teleport"
+    shift-right-click-action: "delete"
+  list-border:
+    enabled: true
+    material: "GRAY_STAINED_GLASS_PANE"
+    name: " "
+    lore: []
+  admin-warp-item:
+    material: "HEAD_MANAGER_ADMIN_WARP"
+    name: "&#FFEB5F%name%"
+    lore:
+      - "%description_lore%"
+      - ""
+      - "&#39FF22&l⭐ &fVerified warp"
+      - ""
+      - "&fClick to teleport"
+      - "%delete_lore%"
+    delete-lore: "&fShift + Right-Click to Delete"
+    left-click-action: "teleport"
+    shift-right-click-action: "delete"
+my-warps-list:
+  title: "&8ᴍʏ ᴡᴀʀᴘꜱ (ᴘᴀɢᴇ &#8948FF%page%&8/%maxpage%)"
+  size: 54
+  navigation:
+    previous-page:
+      slot: 48
+      material: "HEAD_MANAGER_PREVIOUS_PAGE"
+      name: "&a&lPrevious Page"
+      lore:
+        - "&7Click to go to previous page"
+      glow: false
+    next-page:
+      slot: 50
+      material: "HEAD_MANAGER_NEXT_PAGE"
+      name: "&a&lNext Page"
+      lore:
+        - "&7Click to go to next page"
+      glow: false
+    back-button:
+      slot: 49
+      material: "HEAD_MANAGER_BACK"
+      name: "&c&lBack"
+      lore:
+        - "&7Click to go back"
+      glow: false
+  warp-item:
+    material: "HEAD_MANAGER_WARP_ICON"
+    name: "&#8948FF%name%"
+    lore:
+      - "&#8948FF&l| &fYour warp"
+      - "&#8948FF&l| &fᴄʀᴇᴀᴛᴇᴅ: &#8948FF%date%"
+      - "%description_lore%"
+      - ""
+      - "&fLeft-Click to Teleport"
+      - "%delete_lore%"
+    delete-lore: "&fShift + Right-Click to Delete"
+    password-required-lore: " \n&#FF3801⚠ &fThis warp requires a password."
+    left-click-action: "teleport"
+    shift-right-click-action: "delete"
+  list-border:
+    enabled: true
+    material: "GRAY_STAINED_GLASS_PANE"
+    name: " "
+    lore: []

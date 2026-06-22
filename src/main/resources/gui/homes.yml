@@ -1,0 +1,112 @@
+# GUI Configuration for Homes Feature
+main:
+  title: "&8ʜᴏᴍᴇꜱ ᴍᴇɴᴜ"
+  # Size is set dynamically
+
+icons:
+  # State 1: Home is set (Light Blue)
+  set-icon:
+    material: "LIGHT_BLUE_BED"
+    name: "&#10ACFBʜᴏᴍᴇ %number%"
+    lore:
+      - "&#10ACFB| &fClick to teleport to your home"
+    glow: false
+  set-action:
+    material: "BLUE_DYE"
+    name: "&#10ACFBʜᴏᴍᴇ %number%"
+    lore:
+      - "&#10ACFB| &fClick to delete ʜᴏᴍᴇ %number%"
+    glow: false
+
+  # State 2: Slot is empty (Gray)
+  empty-icon:
+    material: "GRAY_BED"
+    name: "&#999999ɴᴏ ʜᴏᴍᴇ ꜱᴇᴛ"
+    lore:
+      - "&#999999- &fClick to save your location"
+    glow: false
+  empty-action:
+    material: "GRAY_DYE"
+    name: "&#999999ɴᴏ ʜᴏᴍᴇ ꜱᴇᴛ"
+    lore:
+      - "&#999999- &fClick to save your location"
+    glow: false
+
+  # State 3: Slot is locked (Red)
+  locked-icon:
+    material: "RED_BED"
+    name: "&#FB3600ɴᴏ ᴘᴇʀᴍɪꜱꜱɪᴏɴ"
+    lore:
+      - "&#FB3600| &fBuy rank &#FB3600@store.example.com &fto unlock"
+    glow: false
+  locked-action:
+    material: "RED_DYE"
+    name: "&#FB3600ɴᴏ ᴘᴇʀᴍɪꜱꜱɪᴏɴ"
+    lore:
+      - "&#FB3600| &fBuy rank &#FB3600@store.example.com &fto unlock"
+    glow: false
+
+# Confirmation Menu
+confirm-delete:
+  title: "&8ᴄᴏɴꜰɪʀᴍ ᴅᴇʟᴇᴛᴇ"
+  cancel:
+    slot: 11
+    material: "RED_STAINED_GLASS_PANE"
+    name: "&#FB3600ᴄᴀɴᴄᴇʟ"
+    lore:
+      - "&#FB3600&l| &fClick to cancel"
+  confirm:
+    slot: 15
+    material: "LIME_STAINED_GLASS_PANE"
+    name: "&#00FB40ᴄᴏɴꜰɪʀᴍ"
+    lore:
+      - "&#00FB40&l| &fClick to delete"
+  confirm-again:
+    slot: 15
+    material: "LIME_STAINED_GLASS_PANE"
+    name: "&#00FB40ᴄᴏɴꜰɪʀᴍ ?"
+    lore:
+      - "&#00FB40&l| &fClick again to confirm"
+    glow: true
+  icon:
+    slot: 13
+    material: "BLUE_DYE"
+    name: "&#10ACFBʜᴏᴍᴇ %number%"
+    lore: []
+
+# Admin Search Button
+admin-search-button:
+  slot: 51
+  material: "OAK_SIGN"
+  name: "&#00FB40Search Player"
+  lore:
+    - "&#00FB40&l| &fClick to search for a player"
+
+# Admin Search Messages
+admin-search:
+  prompt: "&x&8&5&B&D&F&Bᴘʟᴇᴀꜱᴇ ᴛʏᴘᴇ ᴀ ᴘʟᴀʏᴇʀ'ꜱ ɴᴀᴍᴇ ɪɴ ᴄʜᴀᴛ, ᴏʀ 'ᴄᴀɴᴄᴇʟ'."
+  not-found: "&x&F&B&5&8&5&8ᴄᴏᴜʟᴅ ɴᴏᴛ ꜰɪɴᴅ ᴅᴀᴛᴀ ꜰᴏʀ ᴀ ᴘʟᴀʏᴇʀ ɴᴀᴍᴇᴅ &x&E&E&F&B&2&1%name%&x&F&B&5&8&5&8."
+  cancelled: "&x&F&B&5&8&5&8ᴘʟᴀʏᴇʀ ꜱᴇᴀʀᴄʜ ᴄᴀɴᴄᴇʟʟᴇᴅ."
+
+# Admin views
+admin-players-list:
+  title: "&8ᴀʟʟ ᴘʟᴀʏᴇʀꜱ (ᴘᴀɢᴇ %page%/%maxpage%)"
+  player-item:
+    material: "TARGET"
+    name: "&#10ACFB%player%"
+    lore:
+      - "&#10ACFB&l| &fClick to view homes"
+
+admin-homes-list:
+  title: "&8ʜᴏᴍᴇꜱ ᴏꜰ %player%"
+  home-item:
+    material: "LIGHT_BLUE_BED"
+    name: "&#10ACFB%name%"
+    lore:
+      - "&#10ACFB&l| &fᴡᴏʀʟᴅ: &#10ACFB%world%"
+      - "&#10ACFB&l| &fᴄʀᴇᴀᴛᴇᴅ: &#10ACFB%date%"
+      - ""
+      - "&fLeft-Click to Teleport"
+      - "&fShift + Right-Click to Delete"
+    left-click-action: "teleport"
+    shift-right-click-action: "delete"

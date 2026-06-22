@@ -1,0 +1,45 @@
+# -----------------------------------------------------------------
+#  Sound Configuration
+# -----------------------------------------------------------------
+#  Define sounds for various plugin actions.
+#  A list of all valid sounds can be found here:
+#  https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Sound.html
+#  Format: SOUND_NAME:volume:pitch
+#  Example: "ENTITY_PLAYER_LEVELUP:1.0:1.0"
+#
+#  If a sound is invalid, no sound will be play and an error
+#  will NOT be logged to console to prevent spam.
+# -----------------------------------------------------------------
+
+# General "success" sound for most positive actions
+success: "ENTITY_PLAYER_LEVELUP:1.0:1.2"
+
+# General "error" sound for most negative actions or failures
+error: "ENTITY_VILLAGER_NO:1.0:1.0"
+
+# Sound for accepting a TPA request
+accept: "ENTITY_EXPERIENCE_ORB_PICKUP:1.0:1.0"
+
+# Sound for denying a TPA request
+deny: "ENTITY_ITEM_BREAK:1.0:1.0"
+
+# Sound played to a player when they receive a TPA request
+notify: "BLOCK_NOTE_BLOCK_BELL:1.0:1.5"
+
+# Sound played to the player when they send a TPA request
+tpa_sent: "ENTITY_ARROW_SHOOT:1.0:1.0"
+
+# Sound when a teleport countdown starts or a teleport is initiated
+teleport_initiated: "BLOCK_PORTAL_TRIGGER:0.5:2.0"
+
+# Sound for reminders, like a TPA request expiring
+remind: "BLOCK_NOTE_BLOCK_PLING:1.0:1.0"
+
+# Sound for countdown ticks (teleport delay)
+tick: "BLOCK_NOTE_BLOCK_HAT:1.0:1.0"
+
+# Sound for opening a GUI
+gui_open: "UI_BUTTON_CLICK:1.0:1.0"
+
+# Sound for clicking a navigation button (next/prev page)
+gui_click: "UI_BUTTON_CLICK:1.0:1.2"
