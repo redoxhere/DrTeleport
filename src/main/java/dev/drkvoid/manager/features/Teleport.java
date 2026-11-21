@@ -33,22 +33,21 @@ import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
-import org.bukkit.event.player.PlayerTeleportEvent.TeleportCause;
-import org.bukkit.inventory.Inventory;
-import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.*;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
+import org.jetbrains.annotations.NotNull;
 
 public class Teleport implements CommandExecutor, TabCompleter, Listener {
    private final main plugin;
-   private final Map<UUID, TeleportRequest> pendingRequests = new ConcurrentHashMap();
-   private final Map<UUID, Location> lastLocations = new ConcurrentHashMap();
-   private final Map<UUID, BukkitTask> activeTeleports = new ConcurrentHashMap();
-   private final Map<UUID, Location> teleportStartLocations = new ConcurrentHashMap();
-   private final Map<UUID, UnsafeTeleport> pendingUnsafeTeleports = new ConcurrentHashMap();
-   private final Set<UUID> tpaToggledOff = new HashSet();
-   private final Map<UUID, Long> tpaCooldowns = new ConcurrentHashMap();
+   private final Map<UUID, TeleportRequest> pendingRequests = new ConcurrentHashMap<>();
+   private final Map<UUID, Location> lastLocations = new ConcurrentHashMap<>();
+   private final Map<UUID, BukkitTask> activeTeleports = new ConcurrentHashMap<>();
+   private final Map<UUID, Location> teleportStartLocations = new ConcurrentHashMap<>();
+   private final Map<UUID, UnsafeTeleport> pendingUnsafeTeleports = new ConcurrentHashMap<>();
+   private final Set<UUID> tpaToggledOff = new HashSet<>();
+   private final Map<UUID, Long> tpaCooldowns = new ConcurrentHashMap<>();
 
    public Teleport(main plugin) {
       this.plugin = plugin;
@@ -339,7 +338,7 @@ public class Teleport implements CommandExecutor, TabCompleter, Listener {
    @EventHandler
    public void onPlayerTeleport(final PlayerTeleportEvent event) {
       final Player player = event.getPlayer();
-      if ((event.getCause() == TeleportCause.PLUGIN || event.getCause() == TeleportCause.COMMAND) && player.hasPermission("drteleport.back.teleport")) {
+      if ((event.getCause() == PlayerTeleportEvent.TeleportCause.PLUGIN || event.getCause() == PlayerTeleportEvent.TeleportCause.COMMAND) && player.hasPermission("drteleport.back.teleport")) {
          (new BukkitRunnable() {
             public void run() {
                Teleport.this.lastLocations.put(player.getUniqueId(), event.getFrom());
@@ -496,7 +495,7 @@ public class Teleport implements CommandExecutor, TabCompleter, Listener {
          this.guiConfig = Teleport.this.plugin.getConfigManager().getGuiTpaConfig();
       }
 
-      public Inventory getInventory() {
+      public @NotNull Inventory getInventory() {
          String title = MessageUtil.color(this.guiConfig.getString("confirmation-menu.title", "&8Confirm Request"));
          int size = this.guiConfig.getInt("confirmation-menu.size", 27);
          Inventory inv = Bukkit.createInventory(this, size, title);

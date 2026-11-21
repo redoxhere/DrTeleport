@@ -34,9 +34,9 @@ import org.bukkit.scheduler.BukkitTask;
 
 public class RandomTeleport implements CommandExecutor, TabCompleter, Listener {
    private final main plugin;
-   private final Map<UUID, Long> cooldowns = new HashMap();
-   private final Map<UUID, BukkitTask> activeTeleports = new HashMap();
-   private final Map<UUID, Location> teleportStartLocations = new HashMap();
+   private final Map<UUID, Long> cooldowns = new HashMap<>();
+   private final Map<UUID, BukkitTask> activeTeleports = new HashMap<>();
+   private final Map<UUID, Location> teleportStartLocations = new HashMap<>();
    public RandomTeleport(main plugin) {
       this.plugin = plugin;
       plugin.getServer().getPluginManager().registerEvents(this, plugin);

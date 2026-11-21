@@ -12,7 +12,7 @@ import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 
 public class SafeTP {
-   private static final Map<UUID, Map<Location, Long>> unsafeTeleportAttempts = new ConcurrentHashMap();
+   private static final Map<UUID, Map<Location, Long>> unsafeTeleportAttempts = new ConcurrentHashMap<>();
 
    public static boolean isSafe(Location loc) {
       if (loc != null && loc.getWorld() != null) {

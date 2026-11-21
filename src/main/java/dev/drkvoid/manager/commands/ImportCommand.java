@@ -19,14 +19,12 @@ public class ImportCommand implements CommandExecutor, TabCompleter {
    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
       if (!sender.hasPermission("drteleport.admin")) {
          sender.sendMessage("§cYou do not have permission to use this command.");
-         return true;
       } else if (args.length == 0) {
          sender.sendMessage("§cUsage: /import <homes|warps>");
-         return true;
       } else {
          String type = args[0].toLowerCase();
          sender.sendMessage("§eStarting import process for " + type + "...");
-         this.plugin.getServer().getScheduler().runTaskAsynchronously(this.plugin, () -> {
+         plugin.getServer().getScheduler().runTaskAsynchronously(this.plugin, () -> {
             int count = 0;
             if (type.equals("homes")) {
                count = EssentialsImporter.importHomes(this.plugin);
@@ -40,14 +38,14 @@ public class ImportCommand implements CommandExecutor, TabCompleter {
             }
 
             final int finalCount = count;
-            this.plugin.getServer().getScheduler().runTask(this.plugin, () -> sender.sendMessage("§aSuccessfully imported " + finalCount + " " + type + " from Essentials."));
+            plugin.getServer().getScheduler().runTask(this.plugin, () -> sender.sendMessage("§aSuccessfully imported " + finalCount + " " + type + " from Essentials."));
          });
-         return true;
       }
+      return true;
    }
 
    public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
-      List<String> completions = new ArrayList();
+      List<String> completions = new ArrayList<>();
       if (args.length == 1 && sender.hasPermission("drteleport.admin")) {
          completions.add("homes");
          completions.add("warps");

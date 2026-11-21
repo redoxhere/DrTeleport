@@ -18,7 +18,7 @@ import org.bukkit.profile.PlayerTextures;
 
 public class HeadManager {
    private final main plugin;
-   private final Map<String, ItemStack> cachedHeads = new HashMap();
+   private final Map<String, ItemStack> cachedHeads = new HashMap<>();
    private FileConfiguration headConfig;
 
    public HeadManager(main plugin) {

@@ -13,6 +13,7 @@ import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.jetbrains.annotations.NotNull;
 
 public abstract class ListGUI extends GUIHolder {
    protected final main plugin;
@@ -32,7 +33,7 @@ public abstract class ListGUI extends GUIHolder {
       this.onBack = onBack;
    }
 
-   public Inventory getInventory() {
+   public @NotNull Inventory getInventory() {
       Inventory inv = Bukkit.createInventory(this, 54, this.title);
       ItemStack border = new ItemStack(Material.GRAY_STAINED_GLASS_PANE);
       ItemMeta borderMeta = border.getItemMeta();

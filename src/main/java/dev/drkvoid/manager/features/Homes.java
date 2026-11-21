@@ -42,13 +42,14 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
+import org.jetbrains.annotations.NotNull;
 
 public class Homes implements CommandExecutor, TabCompleter, Listener {
    private final main plugin;
    private final HomeManager homeManager;
-   private final Set<UUID> adminsInSearch = new HashSet();
-   private final Map<UUID, BukkitTask> activeTeleports = new HashMap();
-   private final Map<UUID, Location> teleportStartLocations = new HashMap();
+   private final Set<UUID> adminsInSearch = new HashSet<>();
+   private final Map<UUID, BukkitTask> activeTeleports = new HashMap<>();
+   private final Map<UUID, Location> teleportStartLocations = new HashMap<>();
 
    public Homes(main plugin) {
       this.plugin = plugin;
@@ -204,7 +205,7 @@ public class Homes implements CommandExecutor, TabCompleter, Listener {
 
       }
 
-      public Inventory getInventory() {
+      public @NotNull Inventory getInventory() {
          String title = MessageUtil.color(this.guiConfig.getString("main.title", "&8HOMES"));
          int size = this.layoutLimit <= 7 ? 36 : 54;
          Inventory inv = Bukkit.createInventory(this, size, title);
@@ -322,7 +323,7 @@ public class Homes implements CommandExecutor, TabCompleter, Listener {
          this.guiConfig = Homes.this.plugin.getConfigManager().getGuiHomesConfig();
       }
 
-      public Inventory getInventory() {
+      public @NotNull Inventory getInventory() {
          String title = MessageUtil.color(this.guiConfig.getString("confirm-delete.title", "&8Confirm Delete"));
          Inventory inv = Bukkit.createInventory(this, 27, title);
          inv.setItem(this.guiConfig.getInt("confirm-delete.cancel.slot", 11), Homes.this.plugin.getGuiButtonTemplate().createButton("homes", "confirm-delete.cancel", this.player));
@@ -388,7 +389,7 @@ public class Homes implements CommandExecutor, TabCompleter, Listener {
          return head;
       }
 
-      public Inventory getInventory() {
+      public @NotNull Inventory getInventory() {
          Inventory inv = super.getInventory();
          FileConfiguration config = this.plugin.getConfigManager().getGuiHomesConfig();
          if (config.isConfigurationSection("admin-search-button")) {

@@ -29,7 +29,7 @@ public class GUIButtonTemplate {
       this.plugin = plugin;
       this.configManager = configManager;
       this.headManager = plugin.getHeadManager();
-      this.templateCache = new HashMap();
+      this.templateCache = new HashMap<>();
    }
 
    public ItemStack createButton(String configType, String buttonPath, Player player, String... placeholders) {

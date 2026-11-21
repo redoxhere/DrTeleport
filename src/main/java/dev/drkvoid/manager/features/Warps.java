@@ -27,7 +27,6 @@ import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
-import org.bukkit.Sound;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -46,14 +45,15 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.permissions.PermissionAttachmentInfo;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
+import org.jetbrains.annotations.NotNull;
 
 public class Warps implements CommandExecutor, TabCompleter, Listener {
    private final main plugin;
    private final WarpManager warpManager;
-   private final Set<UUID> playersInSetup = new HashSet();
-   private final Map<UUID, WarpData> playersEnteringPassword = new HashMap();
-   private final Map<UUID, BukkitTask> activeTeleports = new HashMap();
-   private final Map<UUID, Location> teleportStartLocations = new HashMap();
+   private final Set<UUID> playersInSetup = new HashSet<>();
+   private final Map<UUID, WarpData> playersEnteringPassword = new HashMap<>();
+   private final Map<UUID, BukkitTask> activeTeleports = new HashMap<>();
+   private final Map<UUID, Location> teleportStartLocations = new HashMap<>();
    private final DynamicCommandRegistrar commandRegistrar;
 
    public Warps(main plugin) {
@@ -288,7 +288,7 @@ public class Warps implements CommandExecutor, TabCompleter, Listener {
          this.guiConfig = Warps.this.plugin.getConfigManager().getGuiWarpsConfig();
       }
 
-      public Inventory getInventory() {
+      public @NotNull Inventory getInventory() {
          int size = this.guiConfig.getInt("main.size", 27);
          String title = MessageUtil.color(this.guiConfig.getString("main.title", "&#ff6600&lWarps Menu"));
          if (size % 9 != 0 || size < 9 || size > 54) {
