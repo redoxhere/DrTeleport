@@ -1,6 +1,6 @@
 package dev.drkvoid.manager.features;
 
-import dev.drkvoid.manager.main;
+import dev.drkvoid.manager.ReTeleport;
 import dev.drkvoid.manager.utils.MessageUtil;
 import dev.drkvoid.manager.utils.SoundUtil;
 import dev.drkvoid.manager.utils.assets.GUIHolder;
@@ -35,7 +35,7 @@ import org.bukkit.scheduler.BukkitTask;
 import org.jetbrains.annotations.NotNull;
 
 public class Teleport implements CommandExecutor, TabCompleter, Listener {
-   private final main plugin;
+   private final ReTeleport plugin;
    private final Map<UUID, TeleportRequest> pendingRequests = new ConcurrentHashMap<>();
    private final Map<UUID, Location> lastLocations = new ConcurrentHashMap<>();
    private final Map<UUID, BukkitTask> activeTeleports = new ConcurrentHashMap<>();
@@ -44,7 +44,7 @@ public class Teleport implements CommandExecutor, TabCompleter, Listener {
    private final Set<UUID> tpaToggledOff = new HashSet<>();
    private final Map<UUID, Long> tpaCooldowns = new ConcurrentHashMap<>();
 
-   public Teleport(main plugin) {
+   public Teleport(ReTeleport plugin) {
       this.plugin = plugin;
       plugin.getServer().getPluginManager().registerEvents(this, plugin);
       this.startRequestExpiryTask();

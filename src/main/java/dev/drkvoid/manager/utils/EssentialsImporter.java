@@ -2,8 +2,8 @@ package dev.drkvoid.manager.utils;
 
 import com.earth2me.essentials.Essentials;
 import com.earth2me.essentials.User;
-import dev.drkvoid.manager.main;
-import dev.drkvoid.manager.features.Homes;
+import dev.drkvoid.manager.ReTeleport;
+import dev.drkvoid.manager.features.homes.Homes;
 import dev.drkvoid.manager.features.Warps;
 import java.util.UUID;
 import java.util.logging.Level;
@@ -12,7 +12,7 @@ import org.bukkit.Location;
 import org.bukkit.plugin.Plugin;
 
 public class EssentialsImporter {
-   public static int importHomes(main plugin) {
+   public static int importHomes(ReTeleport plugin) {
       Plugin essPlugin = Bukkit.getPluginManager().getPlugin("Essentials");
       if (!(essPlugin instanceof Essentials ess)) {
          ConsoleUtil.warn("EssentialsX is not loaded! Cannot import homes via API.");
@@ -50,7 +50,7 @@ public class EssentialsImporter {
       }
    }
 
-   public static int importWarps(main plugin) {
+   public static int importWarps(ReTeleport plugin) {
       Plugin essPlugin = Bukkit.getPluginManager().getPlugin("Essentials");
       if (!(essPlugin instanceof Essentials ess)) {
          ConsoleUtil.warn("EssentialsX is not loaded! Cannot import warps via API.");

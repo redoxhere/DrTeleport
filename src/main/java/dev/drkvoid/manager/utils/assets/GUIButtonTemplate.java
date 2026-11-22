@@ -1,6 +1,6 @@
 package dev.drkvoid.manager.utils.assets;
 
-import dev.drkvoid.manager.main;
+import dev.drkvoid.manager.ReTeleport;
 import dev.drkvoid.manager.managers.ConfigManager;
 import dev.drkvoid.manager.managers.HeadManager;
 import dev.drkvoid.manager.utils.ConsoleUtil;
@@ -20,12 +20,12 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.SkullMeta;
 
 public class GUIButtonTemplate {
-   private final main plugin;
+   private final ReTeleport plugin;
    private final ConfigManager configManager;
    private final HeadManager headManager;
    private final Map<String, ButtonTemplate> templateCache;
 
-   public GUIButtonTemplate(main plugin, ConfigManager configManager) {
+   public GUIButtonTemplate(ReTeleport plugin, ConfigManager configManager) {
       this.plugin = plugin;
       this.configManager = configManager;
       this.headManager = plugin.getHeadManager();

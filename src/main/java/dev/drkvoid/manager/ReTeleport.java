@@ -1,6 +1,6 @@
 package dev.drkvoid.manager;
 
-import dev.drkvoid.manager.features.Homes;
+import dev.drkvoid.manager.features.homes.Homes;
 import dev.drkvoid.manager.features.Teleport;
 import dev.drkvoid.manager.features.Warps;
 import dev.drkvoid.manager.managers.CommandManager;
@@ -12,8 +12,8 @@ import dev.drkvoid.manager.utils.assets.GUIButtonTemplate;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitRunnable;
 
-public final class main extends JavaPlugin {
-   private static main instance;
+public final class ReTeleport extends JavaPlugin {
+   private static ReTeleport instance;
    private ConfigManager configManager;
    private HeadManager headManager;
    private GUIButtonTemplate guiButtonTemplate;
@@ -27,12 +27,12 @@ public final class main extends JavaPlugin {
       this.registerManagers();
       (new BukkitRunnable() {
          public void run() {
-            if (main.this.getHomesFeature() != null) {
-               main.this.getHomesFeature().getHomeManager().loadHomes();
+            if (ReTeleport.this.getHomesFeature() != null) {
+               ReTeleport.this.getHomesFeature().getHomeManager().loadHomes();
             }
 
-            if (main.this.getWarpsFeature() != null) {
-               main.this.getWarpsFeature().getWarpManager().loadWarps();
+            if (ReTeleport.this.getWarpsFeature() != null) {
+               ReTeleport.this.getWarpsFeature().getWarpManager().loadWarps();
             }
 
          }
@@ -62,7 +62,7 @@ public final class main extends JavaPlugin {
       new CommandManager(this);
    }
 
-   public static main getInstance() {
+   public static ReTeleport getInstance() {
       return instance;
    }
 

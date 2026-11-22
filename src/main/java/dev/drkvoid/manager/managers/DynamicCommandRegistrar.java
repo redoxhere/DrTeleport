@@ -1,6 +1,6 @@
 package dev.drkvoid.manager.managers;
 
-import dev.drkvoid.manager.main;
+import dev.drkvoid.manager.ReTeleport;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.Map;
@@ -11,10 +11,10 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 public class DynamicCommandRegistrar {
-    private final main plugin;
+    private final ReTeleport plugin;
     private CommandMap commandMap;
 
-    public DynamicCommandRegistrar(main plugin) {
+    public DynamicCommandRegistrar(ReTeleport plugin) {
         this.plugin = plugin;
         try {
             Field commandMapField = Bukkit.getServer().getClass().getDeclaredField("commandMap");

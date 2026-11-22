@@ -1,6 +1,6 @@
 package dev.drkvoid.manager.managers;
 
-import dev.drkvoid.manager.main;
+import dev.drkvoid.manager.ReTeleport;
 import dev.drkvoid.manager.utils.assets.GUIHolder;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -8,9 +8,9 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
 public class GUIManager implements Listener {
-   private final main plugin;
+   private final ReTeleport plugin;
 
-   public GUIManager(main plugin) {
+   public GUIManager(ReTeleport plugin) {
       this.plugin = plugin;
    }
 

@@ -1,6 +1,6 @@
 package dev.drkvoid.manager.features;
 
-import dev.drkvoid.manager.main;
+import dev.drkvoid.manager.ReTeleport;
 import dev.drkvoid.manager.utils.ConsoleUtil;
 import dev.drkvoid.manager.utils.LocationUtil;
 import dev.drkvoid.manager.utils.MessageUtil;
@@ -38,7 +38,7 @@ import org.bukkit.scheduler.BukkitTask;
 import org.jetbrains.annotations.NotNull;
 
 public class Warps implements CommandExecutor, TabCompleter, Listener {
-   private final main plugin;
+   private final ReTeleport plugin;
    private final WarpManager warpManager;
    private final Set<UUID> playersInSetup = new HashSet<>();
    private final Map<UUID, WarpData> playersEnteringPassword = new HashMap<>();
@@ -46,7 +46,7 @@ public class Warps implements CommandExecutor, TabCompleter, Listener {
    private final Map<UUID, Location> teleportStartLocations = new HashMap<>();
    private final DynamicCommandRegistrar commandRegistrar;
 
-   public Warps(main plugin) {
+   public Warps(ReTeleport plugin) {
       this.plugin = plugin;
       this.commandRegistrar = new DynamicCommandRegistrar(plugin);
       this.warpManager = new WarpManager(this);
@@ -312,7 +312,7 @@ public class Warps implements CommandExecutor, TabCompleter, Listener {
 
    }
 
-   private static String getFormattedTitle(main plugin, String configKey, int page, int totalItems) {
+   private static String getFormattedTitle(ReTeleport plugin, String configKey, int page, int totalItems) {
       String titleRaw = plugin.getConfigManager().getGuiWarpsConfig().getString(configKey, "&8Warps &8(%page%/%maxpage%)");
       String title = titleRaw.replace("%page%", String.valueOf(page + 1)).replace("%maxpage%", String.valueOf(Math.max(1, (int)Math.ceil((double)totalItems / (double)28.0F))));
       return MessageUtil.color(title);

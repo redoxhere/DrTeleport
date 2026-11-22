@@ -1,6 +1,6 @@
 package dev.drkvoid.manager.managers;
 
-import dev.drkvoid.manager.main;
+import dev.drkvoid.manager.ReTeleport;
 import dev.drkvoid.manager.utils.ConsoleUtil;
 import java.io.File;
 import java.io.IOException;
@@ -14,7 +14,7 @@ import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 public class ConfigManager {
-   private final main plugin;
+   private final ReTeleport plugin;
    private final File dataFolder;
    private FileConfiguration messagesConfig;
    private FileConfiguration headManagerConfig;
@@ -30,7 +30,7 @@ public class ConfigManager {
    private FileConfiguration signaturesConfig;
    private File signaturesFile;
 
-   public ConfigManager(main plugin) {
+   public ConfigManager(ReTeleport plugin) {
       this.plugin = plugin;
       this.dataFolder = plugin.getDataFolder();
       this.loadAllConfigs();

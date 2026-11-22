@@ -1,13 +1,13 @@
 package dev.drkvoid.manager.commands;
 
-import dev.drkvoid.manager.main;
+import dev.drkvoid.manager.ReTeleport;
 import dev.drkvoid.manager.utils.ConsoleUtil;
 import org.bukkit.command.CommandSender;
 
 public class ReloadCommand {
-   private final main plugin;
+   private final ReTeleport plugin;
 
-   public ReloadCommand(main plugin) {
+   public ReloadCommand(ReTeleport plugin) {
       this.plugin = plugin;
    }
 

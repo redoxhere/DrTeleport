@@ -1,7 +1,7 @@
 package dev.drkvoid.manager.commands;
 
-import dev.drkvoid.manager.main;
-import java.util.ArrayList;
+import dev.drkvoid.manager.ReTeleport;
+
 import java.util.List;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -11,7 +11,7 @@ import org.bukkit.command.TabCompleter;
 public class DrTeleportCommand implements CommandExecutor, TabCompleter {
    private final ReloadCommand reloadCommand;
    private final ReportIssues reportIssues;
-   public DrTeleportCommand(main plugin) {
+   public DrTeleportCommand(ReTeleport plugin) {
       reloadCommand = new ReloadCommand(plugin);
       reportIssues = new ReportIssues();
    }

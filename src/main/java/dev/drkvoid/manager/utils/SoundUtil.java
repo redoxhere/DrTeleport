@@ -1,6 +1,6 @@
 package dev.drkvoid.manager.utils;
 
-import dev.drkvoid.manager.main;
+import dev.drkvoid.manager.ReTeleport;
 import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -19,7 +19,7 @@ public class SoundUtil {
 
    private static void playSound(Location location, String soundCategory, Player player) {
       if (soundsConfig == null) {
-         soundsConfig = main.getInstance().getConfigManager().getSoundsConfig();
+         soundsConfig = ReTeleport.getInstance().getConfigManager().getSoundsConfig();
       }
 
       if (soundsConfig == null) {

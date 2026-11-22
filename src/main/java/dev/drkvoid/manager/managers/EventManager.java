@@ -1,15 +1,15 @@
 package dev.drkvoid.manager.managers;
 
-import dev.drkvoid.manager.main;
+import dev.drkvoid.manager.ReTeleport;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 
 public class EventManager implements Listener {
-   private final main plugin;
+   private final ReTeleport plugin;
 
-   public EventManager(main plugin) {
+   public EventManager(ReTeleport plugin) {
       this.plugin = plugin;
       this.registerEvents();
    }

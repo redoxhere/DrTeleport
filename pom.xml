@@ -6,7 +6,7 @@
 
     <groupId>dev.drkvoid</groupId>
     <artifactId>drteleport</artifactId>
-    <version>26.1+Alpha.3</version>
+    <version>26.1+Alpha.4</version>
     <packaging>jar</packaging>
 
     <name>drteleport</name>

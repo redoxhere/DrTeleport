@@ -1,6 +1,6 @@
 package dev.drkvoid.manager.utils;
 
-import dev.drkvoid.manager.main;
+import dev.drkvoid.manager.ReTeleport;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.md_5.bungee.api.chat.ClickEvent;
@@ -15,7 +15,7 @@ import org.bukkit.entity.Player;
 
 public class MessageUtil {
    public static String getPrefix() {
-      return main.getInstance().getConfigManager().getMessagesConfig().getString("prefix", "&7[&aManager&7] ");
+      return ReTeleport.getInstance().getConfigManager().getMessagesConfig().getString("prefix", "&7[&aManager&7] ");
    }
    
    private static final Pattern HEX_PATTERN = Pattern.compile("&#([A-Fa-f0-9]{6})");
@@ -112,7 +112,7 @@ public class MessageUtil {
    }
 
    private static String getRawMessage(String path, String featurePrefix) {
-      FileConfiguration messages = main.getInstance().getConfigManager().getMessagesConfig();
+      FileConfiguration messages = ReTeleport.getInstance().getConfigManager().getMessagesConfig();
       String fullPath = messages.contains(featurePrefix + path) ? featurePrefix + path : path;
       return messages.getString(fullPath);
    }

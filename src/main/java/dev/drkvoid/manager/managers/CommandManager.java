@@ -1,9 +1,9 @@
 package dev.drkvoid.manager.managers;
 
-import dev.drkvoid.manager.main;
+import dev.drkvoid.manager.ReTeleport;
 import dev.drkvoid.manager.commands.DrTeleportCommand;
 import dev.drkvoid.manager.commands.ImportCommand;
-import dev.drkvoid.manager.features.Homes;
+import dev.drkvoid.manager.features.homes.Homes;
 import dev.drkvoid.manager.features.RandomTeleport;
 import dev.drkvoid.manager.features.Teleport;
 import dev.drkvoid.manager.features.Warps;
@@ -13,10 +13,10 @@ import org.bukkit.command.TabCompleter;
 import org.bukkit.configuration.file.FileConfiguration;
 
 public class CommandManager {
-   private final main plugin;
+   private final ReTeleport plugin;
    private final FileConfiguration config;
 
-   public CommandManager(main plugin) {
+   public CommandManager(ReTeleport plugin) {
       this.plugin = plugin;
       this.config = plugin.getConfig();
       this.registerFeatures();

@@ -1,14 +1,14 @@
 package dev.drkvoid.manager.features;
 
 
-import dev.drkvoid.manager.main;
+import dev.drkvoid.manager.ReTeleport;
 import dev.drkvoid.manager.utils.MessageUtil;
 import dev.drkvoid.manager.utils.SoundUtil;
 import dev.drkvoid.manager.utils.assets.SafeTP;
 
 import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
-import java.util.stream.Collectors;
+
 import net.md_5.bungee.api.ChatMessageType;
 import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Bukkit;
@@ -24,17 +24,15 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.generator.WorldInfo;
-import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 
 public class RandomTeleport implements CommandExecutor, TabCompleter, Listener {
-   private final main plugin;
+   private final ReTeleport plugin;
    private final Map<UUID, Long> cooldowns = new HashMap<>();
    private final Map<UUID, BukkitTask> activeTeleports = new HashMap<>();
    private final Map<UUID, Location> teleportStartLocations = new HashMap<>();
-   public RandomTeleport(main plugin) {
+   public RandomTeleport(ReTeleport plugin) {
       this.plugin = plugin;
       plugin.getServer().getPluginManager().registerEvents(this, plugin);
    }

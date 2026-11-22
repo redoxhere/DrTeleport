@@ -1,6 +1,6 @@
 package dev.drkvoid.manager.utils.assets;
 
-import dev.drkvoid.manager.main;
+import dev.drkvoid.manager.ReTeleport;
 import dev.drkvoid.manager.utils.MessageUtil;
 import java.util.Collections;
 import java.util.List;
@@ -16,7 +16,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
 
 public abstract class ListGUI extends GUIHolder {
-   protected final main plugin;
+   protected final ReTeleport plugin;
    protected final Player player;
    protected final String title;
    protected int page;
@@ -24,7 +24,7 @@ public abstract class ListGUI extends GUIHolder {
    private final Consumer<Player> onBack;
    private static final int ITEMS_PER_PAGE = 28;
 
-   public ListGUI(main plugin, Player player, String title, List<?> items, int page, Consumer<Player> onBack) {
+   public ListGUI(ReTeleport plugin, Player player, String title, List<?> items, int page, Consumer<Player> onBack) {
       this.plugin = plugin;
       this.player = player;
       this.title = title;

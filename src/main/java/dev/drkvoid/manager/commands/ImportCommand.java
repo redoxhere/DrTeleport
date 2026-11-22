@@ -1,6 +1,6 @@
 package dev.drkvoid.manager.commands;
 
-import dev.drkvoid.manager.main;
+import dev.drkvoid.manager.ReTeleport;
 import dev.drkvoid.manager.utils.EssentialsImporter;
 import java.util.ArrayList;
 import java.util.List;
@@ -10,9 +10,9 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 
 public class ImportCommand implements CommandExecutor, TabCompleter {
-   private final main plugin;
+   private final ReTeleport plugin;
 
-   public ImportCommand(main plugin) {
+   public ImportCommand(ReTeleport plugin) {
       this.plugin = plugin;
    }
 

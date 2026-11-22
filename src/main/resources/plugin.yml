@@ -1,6 +1,6 @@
 name: DrTeleport
 version: '${project.version}'
-main: dev.drkvoid.manager.main
+main: dev.drkvoid.manager.ReTeleport
 api-version: '1.21'
 load: STARTUP
 authors: [ DrkVoid ]

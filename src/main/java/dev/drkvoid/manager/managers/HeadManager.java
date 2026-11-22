@@ -1,6 +1,6 @@
 package dev.drkvoid.manager.managers;
 
-import dev.drkvoid.manager.main;
+import dev.drkvoid.manager.ReTeleport;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.Base64;
@@ -17,11 +17,11 @@ import org.bukkit.profile.PlayerProfile;
 import org.bukkit.profile.PlayerTextures;
 
 public class HeadManager {
-   private final main plugin;
+   private final ReTeleport plugin;
    private final Map<String, ItemStack> cachedHeads = new HashMap<>();
    private FileConfiguration headConfig;
 
-   public HeadManager(main plugin) {
+   public HeadManager(ReTeleport plugin) {
       this.plugin = plugin;
       this.headConfig = plugin.getConfigManager().getHeadManagerConfig();
       this.preLoadAllHeads();
