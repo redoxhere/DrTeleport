@@ -10,17 +10,7 @@ import dev.drkvoid.manager.utils.assets.ListGUI;
 import dev.drkvoid.manager.utils.assets.SafeTP;
 import dev.drkvoid.manager.managers.DynamicCommandRegistrar;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
 import net.md_5.bungee.api.ChatMessageType;
 import net.md_5.bungee.api.chat.TextComponent;
@@ -149,22 +139,71 @@ public class Warps implements CommandExecutor, TabCompleter, Listener {
    }
 
    public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
-      if (command.getName().equalsIgnoreCase("delwarp") && args.length == 1 && sender instanceof Player p) {
-         return !p.hasPermission("drteleport.warps.delete") ? Collections.emptyList() : (List)this.warpManager.getAllWarps().stream().filter((warp) -> p.hasPermission("drteleport.warps.*") || warp.getOwnerIdentifier().equals(this.getWarpManager().getPlayerIdentifier(p))).map(WarpData::getName).filter((name) -> name.toLowerCase().startsWith(args[0].toLowerCase())).collect(Collectors.toList());
-      } else if ((command.getName().equalsIgnoreCase("warp") || command.getName().equalsIgnoreCase("warps")) && args.length == 1) {
-         return (List)this.warpManager.getAllWarps().stream().map(WarpData::getName).filter((name) -> name.toLowerCase().startsWith(args[0].toLowerCase())).collect(Collectors.toList());
-      } else if (command.getName().equalsIgnoreCase("setwarp") && args.length > 1) {
-         String lastArg = args[args.length - 1].toLowerCase();
-         List<String> completions = new ArrayList<>();
-         String fullArgs = String.join(" ", args).toLowerCase();
-         if (!fullArgs.contains("pass:")) completions.add("pass:");
-         if (!fullArgs.contains("desc:")) completions.add("desc:");
-         if (sender.hasPermission("drteleport.admin") && !fullArgs.contains("alias:")) completions.add("alias:");
-         
-         return completions.stream().filter(c -> c.startsWith(lastArg)).collect(Collectors.toList());
-      } else {
-         return command.getName().equalsIgnoreCase("setwarp") && args.length == 1 ? new ArrayList() : null;
-      }
+      String cmdName = command.getName().toLowerCase(Locale.ROOT);
+
+       switch (cmdName) {
+           case "delwarp" -> {
+               if (args.length != 1 || !(sender instanceof Player player)) {
+                   return Collections.emptyList();
+               }
+
+               if (!player.hasPermission("drteleport.warps.delete")) {
+                   return Collections.emptyList();
+               }
+
+               String input = args[0].toLowerCase(Locale.ROOT);
+               String playerIdentifier = warpManager.getPlayerIdentifier(player);
+
+               return warpManager.getAllWarps().stream()
+                       .filter(warp -> player.hasPermission("drteleport.warps.*")
+                               || warp.getOwnerIdentifier().equals(playerIdentifier))
+                       .map(WarpData::getName)
+                       .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(input))
+                       .sorted(String.CASE_INSENSITIVE_ORDER)
+                       .collect(Collectors.toList());
+           }
+           case "warp", "warps" -> {
+               if (args.length != 1) {
+                   return Collections.emptyList();
+               }
+
+               String input = args[0].toLowerCase(Locale.ROOT);
+
+               return warpManager.getAllWarps().stream()
+                       .map(WarpData::getName)
+                       .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(input))
+                       .sorted(String.CASE_INSENSITIVE_ORDER)
+                       .collect(Collectors.toList());
+           }
+           case "setwarp" -> {
+               if (args.length == 1) {
+                   return Collections.emptyList();
+               }
+
+               String lastArg = args[args.length - 1].toLowerCase(Locale.ROOT);
+               String fullArgs = String.join(" ", args).toLowerCase(Locale.ROOT);
+
+               List<String> completions = new ArrayList<>();
+
+               if (!fullArgs.contains("pass:")) {
+                   completions.add("pass:");
+               }
+
+               if (!fullArgs.contains("desc:")) {
+                   completions.add("desc:");
+               }
+
+               if (sender.hasPermission("drteleport.admin") && !fullArgs.contains("alias:")) {
+                   completions.add("alias:");
+               }
+
+               return completions.stream()
+                       .filter(completion -> completion.startsWith(lastArg))
+                       .collect(Collectors.toList());
+           }
+       }
+
+       return Collections.emptyList();
    }
 
    @EventHandler

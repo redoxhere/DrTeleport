@@ -67,62 +67,60 @@ public class Homes implements CommandExecutor, TabCompleter, Listener {
          return true;
       } else {
          String cmdName = command.getName().toLowerCase();
-         if (cmdName.equals("homes")) {
-            if (!this.plugin.getConfig().getBoolean("homes.use-gui", true)) {
-               MessageUtil.sendMessage(player, "gui.disabled", "homes.");
-               return true;
-            } else {
-               (new MainHomeGUI(player)).open();
-               return true;
-            }
-         } else if (cmdName.equals("home")) {
-            if (args.length > 0) {
-               String homeName = args[0];
-               if (homeName.matches("\\d+")) {
-                  homeName = "Home " + homeName;
-               }
+          switch (cmdName) {
+              case "homes" -> {
+                  if (!this.plugin.getConfig().getBoolean("homes.use-gui", true)) {
+                      MessageUtil.sendMessage(player, "gui.disabled", "homes.");
+                  }
 
-               this.homeManager.teleportToHome(player, homeName);
-            } else {
-               (new MainHomeGUI(player)).open();
-            }
-
-            return true;
-         } else if (cmdName.equals("delhome")) {
-            if (args.length == 0) {
-               MessageUtil.sendMessage(player, "delete.usage", "homes.");
-               return true;
-            } else {
-               String arg = args[0];
-               if (arg.matches("\\d+")) {
-                  arg = "Home " + arg;
-               }
-
-               this.homeManager.deleteHome(player, arg);
-               return true;
-            }
-         } else if (cmdName.equals("adminhome")) {
-            if (!player.hasPermission("drteleport.homes.admin")) {
-               MessageUtil.sendMessage(player, "no-permission", "homes.");
-               return true;
-            } else {
-               List<String> playerIdentifiers = new ArrayList(this.homeManager.getAllPlayerIdentifiers());
-               (new AllPlayersGUI(player, playerIdentifiers, 0)).open();
-               return true;
-            }
-         } else {
-            return false;
-         }
+                  else (new MainHomeGUI(player)).open();
+                  return true;
+              }
+             case "home" -> {
+                if (args.length > 0) {
+                   this.homeManager.teleportToHome(player, args[0]);
+                } else {
+                   new MainHomeGUI(player).open();
+                }
+                return true;
+             }
+             case "delhome" -> {
+                if (args.length == 0) {
+                   MessageUtil.sendMessage(player, "delete.usage", "homes.");
+                } else {
+                   homeManager.deleteHome(player, args[0]);
+                }
+                return true;
+             }
+              case "adminhome" -> {
+                  if (!player.hasPermission("drteleport.homes.admin")) {
+                      MessageUtil.sendMessage(player, "no-permission", "homes.");
+                  } else {
+                      List<String> playerIdentifiers = new ArrayList<>(homeManager.getAllPlayerIdentifiers());
+                      (new AllPlayersGUI(player, playerIdentifiers, 0)).open();
+                  }
+                  return true;
+              }
+              default -> { return false; }
+          }
       }
    }
 
    public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
       if (!(sender instanceof Player player)) {
          return null;
-      } else {
-         String cmdName = command.getName().toLowerCase();
-         return (List<String>)((cmdName.equals("delhome") || cmdName.equals("home")) && args.length == 1 ? (List)this.homeManager.getHomes(player).stream().map(HomeData::getName).filter((n) -> n.toLowerCase().startsWith(args[0].toLowerCase())).collect(Collectors.toList()) : new ArrayList());
       }
+
+      String cmdName = command.getName().toLowerCase();
+
+      if ((cmdName.equals("home") || cmdName.equals("delhome")) && args.length == 1) {
+         return homeManager.getHomes(player)
+                 .stream()
+                 .map(HomeData::getName)
+                 .filter(name -> name.toLowerCase().startsWith(args[0].toLowerCase()))
+                 .collect(Collectors.toList());
+      }
+      return Collections.emptyList();
    }
 
    @EventHandler
@@ -186,6 +184,7 @@ public class Homes implements CommandExecutor, TabCompleter, Listener {
          this.player = player;
          this.guiConfig = Homes.this.plugin.getConfigManager().getGuiHomesConfig();
          this.realLimit = Homes.this.homeManager.getHomeLimit(player);
+
          if (this.realLimit <= 5) {
             this.layoutLimit = 5;
          } else if (this.realLimit <= 7) {
@@ -197,44 +196,92 @@ public class Homes implements CommandExecutor, TabCompleter, Listener {
          }
 
          this.homeSlots = this.getHomeSlots(this.layoutLimit);
-         this.actionSlots = new ArrayList();
+         this.actionSlots = new ArrayList<>();
 
-         for(int slot : this.homeSlots) {
+         for (int slot : this.homeSlots) {
             this.actionSlots.add(slot + 9);
          }
-
       }
 
+      @Override
       public @NotNull Inventory getInventory() {
-         String title = MessageUtil.color(this.guiConfig.getString("main.title", "&8HOMES"));
+         String title = MessageUtil.color(
+                 this.guiConfig.getString("main.title", "&8HOMES")
+         );
+
          int size = this.layoutLimit <= 7 ? 36 : 54;
          Inventory inv = Bukkit.createInventory(this, size, title);
+
          List<HomeData> homes = Homes.this.homeManager.getHomes(this.player);
          int currentHomesCount = homes.size();
-         Map<String, HomeData> homeMap = new HashMap();
 
-         for(HomeData h : homes) {
-            homeMap.put(h.getName().toLowerCase(), h);
+         Map<String, HomeData> homeMap = new HashMap<>();
+
+         for (HomeData home : homes) {
+            homeMap.put(home.getName().toLowerCase(), home);
          }
 
-         for(int i = 0; i < this.layoutLimit; ++i) {
+         for (int i = 0; i < this.layoutLimit; i++) {
             int homeNum = i + 1;
-            String homeName = "Home " + homeNum;
-            int hSlot = (Integer)this.homeSlots.get(i);
-            int aSlot = (Integer)this.actionSlots.get(i);
-            boolean isSet = homeMap.containsKey(homeName.toLowerCase());
+
+            // Internal name is numeric
+            String homeName = String.valueOf(homeNum);
+
+            int hSlot = this.homeSlots.get(i);
+            int aSlot = this.actionSlots.get(i);
+
+            boolean isSet = homeMap.containsKey(homeName);
             boolean limitReached = currentHomesCount >= this.realLimit;
-            boolean isLocked = !isSet && (homeNum > this.realLimit || limitReached);
+            boolean isLocked = !isSet &&
+                    (homeNum > this.realLimit || limitReached);
+
+            // Display remains Home 1, Home 2, etc.
+            String displayNumber = String.valueOf(homeNum);
+
             if (isSet) {
-               HomeData home = (HomeData)homeMap.get(homeName.toLowerCase());
-               inv.setItem(hSlot, Homes.this.plugin.getGuiButtonTemplate().createButton("homes", "icons.set-icon", this.player, "%number%", String.valueOf(homeNum)));
-               inv.setItem(aSlot, Homes.this.plugin.getGuiButtonTemplate().createButton("homes", "icons.set-action", this.player, "%number%", String.valueOf(homeNum)));
+               inv.setItem(hSlot,
+                       Homes.this.plugin.getGuiButtonTemplate().createButton(
+                               "homes", "icons.set-icon", this.player,
+                               "%number%", displayNumber
+                       )
+               );
+
+               inv.setItem(aSlot,
+                       Homes.this.plugin.getGuiButtonTemplate().createButton(
+                               "homes", "icons.set-action", this.player,
+                               "%number%", displayNumber
+                       )
+               );
+
             } else if (isLocked) {
-               inv.setItem(hSlot, Homes.this.plugin.getGuiButtonTemplate().createButton("homes", "icons.locked-icon", this.player, "%number%", String.valueOf(homeNum)));
-               inv.setItem(aSlot, Homes.this.plugin.getGuiButtonTemplate().createButton("homes", "icons.locked-action", this.player, "%number%", String.valueOf(homeNum)));
+               inv.setItem(hSlot,
+                       Homes.this.plugin.getGuiButtonTemplate().createButton(
+                               "homes", "icons.locked-icon", this.player,
+                               "%number%", displayNumber
+                       )
+               );
+
+               inv.setItem(aSlot,
+                       Homes.this.plugin.getGuiButtonTemplate().createButton(
+                               "homes", "icons.locked-action", this.player,
+                               "%number%", displayNumber
+                       )
+               );
+
             } else {
-               inv.setItem(hSlot, Homes.this.plugin.getGuiButtonTemplate().createButton("homes", "icons.empty-icon", this.player, "%number%", String.valueOf(homeNum)));
-               inv.setItem(aSlot, Homes.this.plugin.getGuiButtonTemplate().createButton("homes", "icons.empty-action", this.player, "%number%", String.valueOf(homeNum)));
+               inv.setItem(hSlot,
+                       Homes.this.plugin.getGuiButtonTemplate().createButton(
+                               "homes", "icons.empty-icon", this.player,
+                               "%number%", displayNumber
+                       )
+               );
+
+               inv.setItem(aSlot,
+                       Homes.this.plugin.getGuiButtonTemplate().createButton(
+                               "homes", "icons.empty-action", this.player,
+                               "%number%", displayNumber
+                       )
+               );
             }
          }
 
@@ -242,65 +289,89 @@ public class Homes implements CommandExecutor, TabCompleter, Listener {
       }
 
       private List<Integer> getHomeSlots(int tier) {
-         List<Integer> slots = new ArrayList();
+         List<Integer> slots = new ArrayList<>();
+
          switch (tier) {
             case 5:
-               Collections.addAll(slots, new Integer[]{11, 12, 13, 14, 15});
-            case 6:
-            case 8:
-            case 9:
-            case 11:
-            case 12:
-            case 13:
-            default:
+               Collections.addAll(slots, 11, 12, 13, 14, 15);
                break;
+
             case 7:
-               Collections.addAll(slots, new Integer[]{10, 11, 12, 13, 14, 15, 16});
+               Collections.addAll(slots, 10, 11, 12, 13, 14, 15, 16);
                break;
+
             case 10:
-               Collections.addAll(slots, new Integer[]{11, 12, 13, 14, 15, 29, 30, 31, 32, 33});
+               Collections.addAll(slots, 11, 12, 13, 14, 15, 29, 30, 31, 32, 33);
                break;
+
             case 14:
-               Collections.addAll(slots, new Integer[]{10, 11, 12, 13, 14, 15, 16, 28, 29, 30, 31, 32, 33, 34});
+               Collections.addAll(slots, 10, 11, 12, 13, 14, 15, 16,
+                       28, 29, 30, 31, 32, 33, 34);
+               break;
          }
 
          return slots;
       }
 
+      @Override
       public void onClick(Player clicker, int slot, ItemStack item, ClickType click) {
-         if (item != null && item.hasItemMeta()) {
-            int homeIndex = -1;
-            boolean isActionSlot = false;
-            if (this.homeSlots.contains(slot)) {
-               homeIndex = this.homeSlots.indexOf(slot);
-            } else if (this.actionSlots.contains(slot)) {
-               homeIndex = this.actionSlots.indexOf(slot);
-               isActionSlot = true;
+         if (item == null || !item.hasItemMeta()) {
+            return;
+         }
+
+         int homeIndex = -1;
+         boolean isActionSlot = false;
+
+         if (this.homeSlots.contains(slot)) {
+            homeIndex = this.homeSlots.indexOf(slot);
+         } else if (this.actionSlots.contains(slot)) {
+            homeIndex = this.actionSlots.indexOf(slot);
+            isActionSlot = true;
+         }
+
+         if (homeIndex == -1) {
+            return;
+         }
+
+         int homeNum = homeIndex + 1;
+
+         // Internal name is numeric
+         String homeName = String.valueOf(homeNum);
+
+         int currentCount = Homes.this.homeManager.getHomes(clicker).size();
+
+         Optional<HomeData> homeOpt = Homes.this.homeManager.getHome(
+                 Homes.this.homeManager.getPlayerIdentifier(clicker),
+                 homeName
+         );
+
+         if (homeOpt.isPresent()) {
+            if (isActionSlot) {
+               new DeleteConfirmGUI(clicker, homeName, homeNum).open();
+            } else {
+               clicker.closeInventory();
+
+               Homes.this.homeManager.initiateTeleport(
+                       clicker,
+                       homeOpt.get().getLocation(),
+                       "Home " + homeNum
+               );
             }
 
-            if (homeIndex != -1) {
-               int homeNum = homeIndex + 1;
-               String homeName = "Home " + homeNum;
-               int currentCount = Homes.this.homeManager.getHomes(clicker).size();
-               Optional<HomeData> homeOpt = Homes.this.homeManager.getHome(Homes.this.homeManager.getPlayerIdentifier(clicker), homeName);
-               if (!homeOpt.isEmpty() || currentCount < this.realLimit && homeNum <= this.realLimit) {
-                  if (homeOpt.isPresent()) {
-                     if (isActionSlot) {
-                        (Homes.this.new DeleteConfirmGUI(clicker, homeName, homeNum)).open();
-                     } else {
-                        clicker.closeInventory();
-                        Homes.this.homeManager.initiateTeleport(clicker, ((HomeData)homeOpt.get()).getLocation(), homeName);
-                     }
-                  } else {
-                     Homes.this.homeManager.createHome(clicker, homeName);
-                     (Homes.this.new MainHomeGUI(clicker)).open();
-                  }
+         } else if (currentCount < this.realLimit && homeNum <= this.realLimit) {
+            Homes.this.homeManager.createHome(clicker, homeName);
+            new MainHomeGUI(clicker).open();
 
-               } else {
-                  MessageUtil.sendMessage(clicker, "create.limit-reached", "homes.", "%limit%", String.valueOf(this.realLimit));
-                  SoundUtil.playSound(clicker, "error");
-               }
-            }
+         } else {
+            MessageUtil.sendMessage(
+                    clicker,
+                    "create.limit-reached",
+                    "homes.",
+                    "%limit%",
+                    String.valueOf(this.realLimit)
+            );
+
+            SoundUtil.playSound(clicker, "error");
          }
       }
 
@@ -340,7 +411,7 @@ public class Homes implements CommandExecutor, TabCompleter, Listener {
 
       public void onClick(Player player, int slot, ItemStack item, ClickType click) {
          if (item != null && item.hasItemMeta()) {
-            String displayName = ChatColor.stripColor(item.getItemMeta().getDisplayName());
+            String displayName = ChatColor.stripColor(Objects.requireNonNull(item.getItemMeta()).getDisplayName());
             String confirmName = ChatColor.stripColor(MessageUtil.color(this.guiConfig.getString("confirm-delete.confirm.name")));
             String confirmAgainName = ChatColor.stripColor(MessageUtil.color(this.guiConfig.getString("confirm-delete.confirm-again.name")));
             String cancelName = ChatColor.stripColor(MessageUtil.color(this.guiConfig.getString("confirm-delete.cancel.name")));
@@ -539,8 +610,16 @@ public class Homes implements CommandExecutor, TabCompleter, Listener {
 
       public void deleteHome(Player player, String name) {
          String identifier = this.getPlayerIdentifier(player);
-         this.getHome(identifier, name).ifPresentOrElse((home) -> {
-            ((List)this.playerHomes.get(identifier)).remove(home);
+
+         Bukkit.getLogger().info("Identifier: " + identifier);
+         Bukkit.getLogger().info("Requested home: " + name);
+
+         this.getHomes(identifier).forEach(home ->
+                 Bukkit.getLogger().info("Stored home: " + home.getName())
+         );
+
+         this.getHome(identifier, name).ifPresentOrElse(home -> {
+            playerHomes.get(identifier).remove(home);
             MessageUtil.sendMessage(player, "delete.success", "homes.", "%name%", name);
             SoundUtil.playSound(player, "success");
             this.saveHomes();

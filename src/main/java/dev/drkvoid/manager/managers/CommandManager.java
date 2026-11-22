@@ -23,63 +23,61 @@ public class CommandManager {
    }
 
    private void registerFeatures() {
-      if (this.config.getBoolean("homes.enabled", true)) {
+      if (config.getBoolean("homes.enabled", true)) {
          Homes homesFeature = new Homes(this.plugin);
-         this.plugin.setHomesFeature(homesFeature);
-         this.registerCommand("homes", homesFeature, homesFeature);
-         this.registerCommand("delhome", homesFeature, homesFeature);
-         this.registerCommand("home", homesFeature, homesFeature);
-         this.registerCommand("adminhome", homesFeature, (TabCompleter)null);
-         this.plugin.getLogger().info("Homes feature has been enabled.");
+         plugin.setHomesFeature(homesFeature);
+
+         String[] cmds = {"homes", "delhome", "home", "adminhome"};
+         for (String cmd: cmds) registerCommand(cmd, homesFeature, homesFeature);
+
+         plugin.getLogger().info("Homes feature has been enabled.");
       }
 
-      if (this.config.getBoolean("warps.enabled", true)) {
+      if (config.getBoolean("warps.enabled", true)) {
          Warps warpsFeature = new Warps(this.plugin);
-         this.plugin.setWarpsFeature(warpsFeature);
-         this.registerCommand("warp", warpsFeature, warpsFeature);
-         this.registerCommand("warps", warpsFeature, warpsFeature);
-         this.registerCommand("setwarp", warpsFeature, warpsFeature);
-         this.registerCommand("delwarp", warpsFeature, warpsFeature);
-         this.plugin.getLogger().info("Warps feature has been enabled.");
+         plugin.setWarpsFeature(warpsFeature);
+
+         String[] cmds = {"warp", "warps", "setwarp", "delwarp"};
+         for (String cmd: cmds) registerCommand(cmd, warpsFeature, warpsFeature);
+
+         plugin.getLogger().info("Warps feature has been enabled.");
       }
 
-      if (this.config.getBoolean("teleport.enabled", true)) {
+      if (config.getBoolean("teleport.enabled", true)) {
          Teleport teleportFeature = new Teleport(this.plugin);
-         this.plugin.setTeleportFeature(teleportFeature);
-         this.registerCommand("tpa", teleportFeature, teleportFeature);
-         this.registerCommand("tpahere", teleportFeature, teleportFeature);
-         this.registerCommand("tpahereall", teleportFeature, (TabCompleter)null);
-         this.registerCommand("tpaccept", teleportFeature, (TabCompleter)null);
-         this.registerCommand("tpdeny", teleportFeature, (TabCompleter)null);
-         this.registerCommand("tpacancel", teleportFeature, (TabCompleter)null);
-         this.registerCommand("tpatoggle", teleportFeature, (TabCompleter)null);
-         this.registerCommand("back", teleportFeature, (TabCompleter)null);
-         this.plugin.getLogger().info("Teleport feature has been enabled.");
+         plugin.setTeleportFeature(teleportFeature);
+
+         String[] cmds = {"tpa", "tpahere", "tpahereall", "tpaccept", "tpdeny", "tpacancel", "tpatoggle", "back"};
+         for (String cmd: cmds) registerCommand(cmd, teleportFeature, teleportFeature);
+
+         plugin.getLogger().info("Teleport feature has been enabled.");
       }
 
-      if (this.config.getBoolean("rtp.enabled", true)) {
+      if (config.getBoolean("rtp.enabled", true)) {
          RandomTeleport rtpFeature = new RandomTeleport(this.plugin);
-         this.registerCommand("rtp", rtpFeature, rtpFeature);
-         this.plugin.getLogger().info("Random Teleport (RTP) feature has been enabled.");
+
+         registerCommand("rtp", rtpFeature, rtpFeature);
+
+         plugin.getLogger().info("Random Teleport (RTP) feature has been enabled.");
       }
 
       ImportCommand importCmd = new ImportCommand(this.plugin);
-      this.registerCommand("import", importCmd, importCmd);
+      registerCommand("import", importCmd, importCmd);
 
       DrTeleportCommand mainCommand = new DrTeleportCommand(this.plugin);
-      this.registerCommand("drteleport", mainCommand, mainCommand);
+      registerCommand("drteleport", mainCommand, mainCommand);
 
    }
 
    private void registerCommand(String name, CommandExecutor executor, TabCompleter completer) {
-      PluginCommand command = this.plugin.getCommand(name);
-      if (command != null) {
-         command.setExecutor(executor);
-         if (completer != null) {
-            command.setTabCompleter(completer);
-         }
-      } else {
-         this.plugin.getLogger().warning("Could not register command '" + name + "'. Make sure it is in plugin.yml!");
+      PluginCommand command = plugin.getCommand(name);
+
+      if (command == null) {
+         plugin.getLogger().warning("Could not register command '" + name + "'. Make sure it is in plugin.yml!");
+         return;
       }
+
+      command.setExecutor(executor);
+      command.setTabCompleter(completer);
    }
 }

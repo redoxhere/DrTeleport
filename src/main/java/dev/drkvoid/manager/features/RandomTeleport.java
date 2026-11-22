@@ -5,11 +5,8 @@ import dev.drkvoid.manager.main;
 import dev.drkvoid.manager.utils.MessageUtil;
 import dev.drkvoid.manager.utils.SoundUtil;
 import dev.drkvoid.manager.utils.assets.SafeTP;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+
+import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 import net.md_5.bungee.api.ChatMessageType;
@@ -252,11 +249,31 @@ public class RandomTeleport implements CommandExecutor, TabCompleter, Listener {
 
    public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
       if (args.length == 1) {
-         return List.of("world");
-      } else if (args.length == 2 && args[0].equalsIgnoreCase("world")) {
-         return (List)Bukkit.getWorlds().stream().map(WorldInfo::getName).collect(Collectors.toList());
-      } else {
-         return args.length == 3 && args[0].equalsIgnoreCase("world") ? List.of("player") : Collections.emptyList();
+         return "world".startsWith(args[0].toLowerCase(Locale.ROOT))
+                 ? List.of("world")
+                 : Collections.emptyList();
       }
+
+      if (!args[0].equalsIgnoreCase("world")) {
+         return Collections.emptyList();
+      }
+
+      if (args.length == 2) {
+         String input = args[1].toLowerCase(Locale.ROOT);
+
+         return Bukkit.getWorlds().stream()
+                 .map(World::getName)
+                 .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(input))
+                 .sorted(String.CASE_INSENSITIVE_ORDER)
+                 .toList();
+      }
+
+      if (args.length == 3) {
+         return "player".startsWith(args[2].toLowerCase(Locale.ROOT))
+                 ? List.of("player")
+                 : Collections.emptyList();
+      }
+
+      return Collections.emptyList();
    }
 }

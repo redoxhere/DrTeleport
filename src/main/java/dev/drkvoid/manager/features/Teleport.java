@@ -4,13 +4,8 @@ import dev.drkvoid.manager.main;
 import dev.drkvoid.manager.utils.MessageUtil;
 import dev.drkvoid.manager.utils.SoundUtil;
 import dev.drkvoid.manager.utils.assets.GUIHolder;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
+
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 import net.md_5.bungee.api.ChatMessageType;
@@ -105,9 +100,20 @@ public class Teleport implements CommandExecutor, TabCompleter, Listener {
       }
    }
 
-   public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
-      String cmdName = command.getName().toLowerCase();
-      return (cmdName.equals("tpa") || cmdName.equals("tpahere") || cmdName.equals("tpaccept")) && args.length == 1 ? (List)Bukkit.getOnlinePlayers().stream().map(Player::getName).filter((name) -> name.toLowerCase().startsWith(args[0].toLowerCase())).collect(Collectors.toList()) : Collections.emptyList();
+   @Override
+   public List<String> onTabComplete( CommandSender sender, Command command, String alias, String[] args ) {
+      String cmdName = command.getName().toLowerCase(Locale.ROOT);
+
+      if (args.length == 1 && (cmdName.equals("tpa") || cmdName.equals("tpahere"))) {
+         String input = args[0].toLowerCase(Locale.ROOT);
+
+         return Bukkit.getOnlinePlayers().stream()
+                 .map(Player::getName)
+                 .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(input))
+                 .sorted(String.CASE_INSENSITIVE_ORDER)
+                 .collect(Collectors.toList());
+      }
+      return Collections.emptyList();
    }
 
    private void handleTpaCommand(Player requester, String targetName, RequestType type) {
