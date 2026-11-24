@@ -1,8 +1,8 @@
 package dev.drkvoid.manager;
 
 import dev.drkvoid.manager.features.homes.Homes;
-import dev.drkvoid.manager.features.Teleport;
-import dev.drkvoid.manager.features.Warps;
+import dev.drkvoid.manager.features.teleport.Teleport;
+import dev.drkvoid.manager.features.warps.Warps;
 import dev.drkvoid.manager.managers.CommandManager;
 import dev.drkvoid.manager.managers.ConfigManager;
 import dev.drkvoid.manager.managers.EventManager;

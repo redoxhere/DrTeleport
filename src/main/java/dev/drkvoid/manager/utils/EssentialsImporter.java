@@ -4,7 +4,7 @@ import com.earth2me.essentials.Essentials;
 import com.earth2me.essentials.User;
 import dev.drkvoid.manager.ReTeleport;
 import dev.drkvoid.manager.features.homes.Homes;
-import dev.drkvoid.manager.features.Warps;
+import dev.drkvoid.manager.features.warps.Warps;
 import java.util.UUID;
 import java.util.logging.Level;
 import org.bukkit.Bukkit;

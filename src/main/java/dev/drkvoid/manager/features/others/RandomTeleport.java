@@ -1,4 +1,4 @@
-package dev.drkvoid.manager.features;
+package dev.drkvoid.manager.features.others;
 
 
 import dev.drkvoid.manager.ReTeleport;
