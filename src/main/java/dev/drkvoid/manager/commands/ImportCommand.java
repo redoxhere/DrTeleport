@@ -2,55 +2,93 @@ package dev.drkvoid.manager.commands;
 
 import dev.drkvoid.manager.ReTeleport;
 import dev.drkvoid.manager.utils.EssentialsImporter;
-import java.util.ArrayList;
-import java.util.List;
+
+import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * Handles /import &lt;homes|warps&gt; to migrate saved homes or warps from EssentialsX.
+ */
 public class ImportCommand implements CommandExecutor, TabCompleter {
-   private final ReTeleport plugin;
 
-   public ImportCommand(ReTeleport plugin) {
-      this.plugin = plugin;
-   }
+    private static final List<String> IMPORT_TYPES = List.of("homes", "warps");
 
-   public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-      if (!sender.hasPermission("drteleport.admin")) {
-         sender.sendMessage("§cYou do not have permission to use this command.");
-      } else if (args.length == 0) {
-         sender.sendMessage("§cUsage: /import <homes|warps>");
-      } else {
-         String type = args[0].toLowerCase();
-         sender.sendMessage("§eStarting import process for " + type + "...");
-         plugin.getServer().getScheduler().runTaskAsynchronously(this.plugin, () -> {
-            int count = 0;
-            if (type.equals("homes")) {
-               count = EssentialsImporter.importHomes(this.plugin);
-            } else {
-               if (!type.equals("warps")) {
-                  sender.sendMessage("§cInvalid import type. Use homes or warps.");
-                  return;
-               }
+    private final ReTeleport plugin;
 
-               count = EssentialsImporter.importWarps(this.plugin);
-            }
+    public ImportCommand(ReTeleport plugin) {
+        this.plugin = plugin;
+    }
 
-            final int finalCount = count;
-            plugin.getServer().getScheduler().runTask(this.plugin, () -> sender.sendMessage("§aSuccessfully imported " + finalCount + " " + type + " from Essentials."));
-         });
-      }
-      return true;
-   }
 
-   public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
-      List<String> completions = new ArrayList<>();
-      if (args.length == 1 && sender.hasPermission("drteleport.admin")) {
-         completions.add("homes");
-         completions.add("warps");
-      }
+    // ========================================================================
+    //  Command handling
+    // ========================================================================
 
-      return completions;
-   }
+    @Override
+    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (!sender.hasPermission("drteleport.admin")) {
+            sender.sendMessage("§cYou do not have permission to use this command.");
+            return true;
+        }
+
+        if (args.length != 1) {
+            sender.sendMessage("§cUsage: /import <homes|warps>");
+            return true;
+        }
+
+        String type = args[0].toLowerCase(Locale.ROOT);
+        if (!type.equals("homes") && !type.equals("warps")) {
+            sender.sendMessage("§cInvalid import type. Use homes or warps.");
+            return true;
+        }
+
+        if (Bukkit.getPluginManager().getPlugin("Essentials") == null) {
+            sender.sendMessage("§cEssentialsX is not loaded. Cannot import " + type + ".");
+            return true;
+        }
+
+        if (type.equals("homes") && plugin.getHomesFeature() == null) {
+            sender.sendMessage("§cHomes feature is disabled. Cannot import homes.");
+            return true;
+        }
+
+        if (type.equals("warps") && plugin.getWarpsFeature() == null) {
+            sender.sendMessage("§cWarps feature is disabled. Cannot import warps.");
+            return true;
+        }
+
+        sender.sendMessage("§eStarting import process for " + type + "...");
+
+        // Run on main thread because HomeManager/WarpManager maps and YamlConfiguration are not thread-safe
+        int importedCount = type.equals("homes")
+                ? EssentialsImporter.importHomes(plugin)
+                : EssentialsImporter.importWarps(plugin);
+
+        sender.sendMessage("§aSuccessfully imported " + importedCount + " " + type + " from Essentials.");
+        return true;
+    }
+
+
+    // ========================================================================
+    //  Tab completion
+    // ========================================================================
+
+    @Override
+    public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+        if (args.length != 1 || !sender.hasPermission("drteleport.admin")) {
+            return Collections.emptyList();
+        }
+
+        String typed = args[0].toLowerCase(Locale.ROOT);
+        return IMPORT_TYPES.stream()
+                .filter(type -> type.startsWith(typed))
+                .toList();
+    }
 }

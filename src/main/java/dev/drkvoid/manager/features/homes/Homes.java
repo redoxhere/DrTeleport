@@ -17,6 +17,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 
@@ -38,8 +39,8 @@ public class Homes implements CommandExecutor, TabCompleter, Listener {
     final Set<UUID> adminsInSearch = ConcurrentHashMap.newKeySet();
 
     // warmup countdown tracking (shared with HomeManager for teleport logic)
-    final Map<UUID, BukkitTask> activeTeleports = new HashMap<>();
-    final Map<UUID, Location> teleportStartLocations = new HashMap<>();
+    final Map<UUID, BukkitTask> activeTeleports = new ConcurrentHashMap<>();
+    final Map<UUID, Location> teleportStartLocations = new ConcurrentHashMap<>();
 
 
     public Homes(ReTeleport plugin) {
@@ -228,12 +229,29 @@ public class Homes implements CommandExecutor, TabCompleter, Listener {
                 || startLoc.getBlockZ() != to.getBlockZ();
 
         if (movedBlock) {
-            activeTeleports.get(playerId).cancel();
+            BukkitTask task = activeTeleports.remove(playerId);
+            if (task != null) {
+                task.cancel();
+            }
             cleanupWarmup(player);
             player.spigot().sendMessage(ChatMessageType.ACTION_BAR, new TextComponent(""));
             MessageUtil.sendMessage(player, "teleport.cancelled-move", "homes.");
             player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0F, 1.0F);
         }
+    }
+
+    /** Clean up state and running warmup tasks when a player logs off. */
+    @EventHandler
+    public void onPlayerQuit(PlayerQuitEvent event) {
+        UUID playerId = event.getPlayer().getUniqueId();
+
+        adminsInSearch.remove(playerId);
+
+        BukkitTask warmup = activeTeleports.remove(playerId);
+        if (warmup != null) {
+            warmup.cancel();
+        }
+        teleportStartLocations.remove(playerId);
     }
 
 

@@ -2,77 +2,92 @@ package dev.drkvoid.manager.features.warps;
 
 import org.bukkit.Location;
 
-import java.text.SimpleDateFormat;
-import java.util.Date;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 
-class WarpData {
+/**
+ * Immutable data model for a saved warp.
+ * Holds ownership, location, optional password/description, and optional alias command.
+ */
+public class WarpData {
+
+    // Thread-safe formatter for GUI lore lines
+    private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter
+            .ofPattern("yyyy-MM-dd")
+            .withZone(ZoneId.systemDefault());
+
     private final String name;
-    private final String ownerIdentifier;
+    private final String ownerIdentifier;   // UUID string of creator (or "CONSOLE"/admin id on import)
     private final String ownerName;
-    private final String password;
     private final Location location;
+    private final String password;          // nullable; non-empty means password-protected
     private final long creationTimestamp;
-    private final boolean isAdminWarp;
-    private final String description;
-    private final String aliasCommand;
+    private final boolean adminWarp;
+    private final String description;       // nullable
+    private final String aliasCommand;      // nullable; dynamically registered for admin warps
 
-    public WarpData(String name, String ownerId, String ownerName, Location loc, String pass, long time, boolean isAdmin, String desc, String aliasCommand) {
+    public WarpData(String name, String ownerIdentifier, String ownerName, Location location,
+                    String password, long creationTimestamp, boolean adminWarp,
+                    String description, String aliasCommand) {
         this.name = name;
-        this.ownerIdentifier = ownerId;
+        this.ownerIdentifier = ownerIdentifier;
         this.ownerName = ownerName;
-        this.location = loc;
-        this.password = pass;
-        this.creationTimestamp = time;
-        this.isAdminWarp = isAdmin;
-        this.description = desc;
+        this.location = location;
+        this.password = password;
+        this.creationTimestamp = creationTimestamp;
+        this.adminWarp = adminWarp;
+        this.description = description;
         this.aliasCommand = aliasCommand;
     }
 
-    public WarpData(String name, String ownerId, String ownerName, Location loc, String pass, long time) {
-        this(name, ownerId, ownerName, loc, pass, time, false, (String)null, (String)null);
+    public WarpData(String name, String ownerIdentifier, String ownerName, Location location,
+                    String password, long creationTimestamp) {
+        this(name, ownerIdentifier, ownerName, location, password, creationTimestamp, false, null, null);
     }
 
     public String getName() {
-        return this.name;
+        return name;
     }
 
     public String getOwnerIdentifier() {
-        return this.ownerIdentifier;
+        return ownerIdentifier;
     }
 
     public String getOwnerName() {
-        return this.ownerName;
+        return ownerName;
     }
 
     public Location getLocation() {
-        return this.location;
+        return location;
     }
 
     public String getPassword() {
-        return this.password;
+        return password;
     }
 
     public long getCreationTimestamp() {
-        return this.creationTimestamp;
+        return creationTimestamp;
     }
 
     public boolean isAdminWarp() {
-        return this.isAdminWarp;
+        return adminWarp;
     }
 
     public boolean hasPassword() {
-        return this.password != null && !this.password.isEmpty();
-    }
-
-    public String getFormattedCreationDate() {
-        return (new SimpleDateFormat("yyyy-MM-dd")).format(new Date(this.creationTimestamp));
+        return password != null && !password.isEmpty();
     }
 
     public String getDescription() {
-        return this.description;
+        return description;
     }
 
     public String getAliasCommand() {
-        return this.aliasCommand;
+        return aliasCommand;
+    }
+
+    /** Returns a formatted creation date like "2024-03-15" for GUI lore. */
+    public String getFormattedCreationDate() {
+        return DATE_FORMAT.format(Instant.ofEpochMilli(creationTimestamp));
     }
 }

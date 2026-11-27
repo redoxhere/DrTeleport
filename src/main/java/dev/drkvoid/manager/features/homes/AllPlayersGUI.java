@@ -78,12 +78,13 @@ class AllPlayersGUI extends ListGUI {
 
     @Override
     public void onClick(Player clicker, int slot, ItemStack item, ClickType click) {
-        if (item != null && item.hasItemMeta()) {
+        if (item != null && item.hasItemMeta() && item.getItemMeta().hasDisplayName()) {
             FileConfiguration config = plugin.getConfigManager().getGuiHomesConfig();
             String searchName = ChatColor.stripColor(
                     MessageUtil.color(config.getString(SEARCH_BTN + ".name", "Search Player"))
             );
-            String clickedName = ChatColor.stripColor(item.getItemMeta().getDisplayName());
+            String rawName = item.getItemMeta().getDisplayName();
+            String clickedName = rawName != null ? ChatColor.stripColor(rawName) : "";
 
             if (clickedName.equals(searchName)) {
                 clicker.closeInventory();

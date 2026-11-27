@@ -212,10 +212,11 @@ class ConfirmationGUI extends GUIHolder {
 
     /** Strips color codes from an item's display name for safe comparison. */
     private String stripName(ItemStack item) {
-        if (item.getItemMeta() == null) {
+        if (item == null || !item.hasItemMeta() || !item.getItemMeta().hasDisplayName()) {
             return "";
         }
-        return ChatColor.stripColor(item.getItemMeta().getDisplayName());
+        String name = item.getItemMeta().getDisplayName();
+        return name != null ? ChatColor.stripColor(name) : "";
     }
 
     /** Gets the stripped display name of a button from the gui config. */

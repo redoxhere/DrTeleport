@@ -2,37 +2,48 @@ package dev.drkvoid.manager.commands;
 
 import dev.drkvoid.manager.ReTeleport;
 import dev.drkvoid.manager.utils.ConsoleUtil;
+
 import org.bukkit.command.CommandSender;
 
-public class ReloadCommand {
-   private final ReTeleport plugin;
+import java.util.logging.Level;
 
-   public ReloadCommand(ReTeleport plugin) {
-      this.plugin = plugin;
-   }
+/**
+ * Handles /drteleport reload — reloads configuration files, clears GUI template caches,
+ * and refreshes saved homes/warps from disk.
+ */
+class ReloadCommand {
 
-   public void execute(CommandSender sender, String[] args) {
-      if (!sender.hasPermission("drteleport.reload")) {
-         sender.sendMessage("§cYou don't have permission to use this command!");
-      } else {
-         try {
+    private final ReTeleport plugin;
+
+    ReloadCommand(ReTeleport plugin) {
+        this.plugin = plugin;
+    }
+
+    /** Executes the config & feature data reload and prints any validation issues to the sender. */
+    void execute(CommandSender sender) {
+        if (!sender.hasPermission("drteleport.reload")) {
+            sender.sendMessage("§cYou don't have permission to use this command!");
+            return;
+        }
+
+        try {
             plugin.getConfigManager().reloadAllConfigs();
             plugin.getGuiButtonTemplate().clearCache();
+
             if (plugin.getHomesFeature() != null) {
-               plugin.getHomesFeature().getHomeManager().loadHomes();
+                plugin.getHomesFeature().getHomeManager().loadHomes();
             }
 
             if (plugin.getWarpsFeature() != null) {
-               plugin.getWarpsFeature().getWarpManager().loadWarps();
+                plugin.getWarpsFeature().getWarpManager().loadWarps();
             }
 
             ConsoleUtil.printValidationLog(sender);
-         } catch (Exception e) {
+        } catch (Exception e) {
             ConsoleUtil.severe("Error while reloading configuration files!");
-            e.printStackTrace();
+            plugin.getLogger().log(Level.SEVERE, "Failed to reload DrTeleport configurations", e);
             sender.sendMessage("§c❌ An error occurred while reloading configuration files.");
             sender.sendMessage("§cPlease check the console for details.");
-         }
-      }
-   }
+        }
+    }
 }

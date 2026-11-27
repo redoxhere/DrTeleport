@@ -2,6 +2,7 @@ package dev.drkvoid.manager.features.warps;
 
 import dev.drkvoid.manager.utils.MessageUtil;
 import dev.drkvoid.manager.utils.assets.ListGUI;
+
 import org.bukkit.ChatColor;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
@@ -10,85 +11,131 @@ import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
+/**
+ * Shared paginated list GUI base for warp menus (AllWarpsGUI and MyWarpsGUI).
+ * Handles dynamic lore substitution for descriptions, password warnings, and delete hints.
+ */
 abstract class BaseWarpListGUI extends ListGUI {
+
+    private static final int DESCRIPTION_WRAP_WIDTH = 30;
+    private static final String DESC_LINE_PREFIX = "&#FFEB5F&l| &f";
+
     protected final FileConfiguration guiConfig;
-    private final Warps main;
-    public BaseWarpListGUI(Warps main, Player player, String title, List<WarpData> warps, int page) {
-        super(main.plugin, player, title, warps, page, (p) -> {
-            Objects.requireNonNull(main);
-            (new MainWarpGUI(main, p)).open();
-        });
-        this.main = main;
-        this.guiConfig = this.plugin.getConfigManager().getGuiWarpsConfig();
+    protected final Warps warps;
+
+    BaseWarpListGUI(Warps warps, Player player, String title, List<WarpData> warpsList, int page) {
+        super(warps.plugin, player, title, warpsList, page,
+                backPlayer -> new MainWarpGUI(warps, backPlayer).open());
+        this.warps = warps;
+        this.guiConfig = plugin.getConfigManager().getGuiWarpsConfig();
     }
 
     protected abstract String getWarpItemConfigPath();
 
+
+    // ========================================================================
+    //  Item rendering & lore expansion
+    // ========================================================================
+
+    @Override
     protected ItemStack getItemStack(Object item) {
-        WarpData warp = (WarpData)item;
-        boolean isAdmin = this.player.hasPermission("drteleport.warps.*");
-        boolean isOwner = warp.getOwnerIdentifier().equals(main.warpManager.getPlayerIdentifier(this.player));
-        String configPath = this.getWarpItemConfigPath();
-        if (this instanceof AllWarpsGUI && warp.isAdminWarp() && this.guiConfig.isConfigurationSection("all-warps-list.admin-warp-item")) {
-            configPath = "all-warps-list.admin-warp-item";
+        WarpData warp = (WarpData) item;
+        String configPath = resolveItemConfigPath(warp);
+
+        String ownerName = warp.getOwnerName() != null ? warp.getOwnerName() : "Unknown";
+        ItemStack icon = plugin.getGuiButtonTemplate().createButton(
+                "warps",
+                configPath,
+                player,
+                "%name%", warp.getName(),
+                "%owner%", ownerName,
+                "%date%", warp.getFormattedCreationDate()
+        );
+
+        if (icon == null || !icon.hasItemMeta()) {
+            return icon;
         }
 
-        ItemStack head = this.plugin.getGuiButtonTemplate().createButton("warps", configPath, this.player, "%name%", warp.getName(), "%owner%", warp.getOwnerName(), "%date%", warp.getFormattedCreationDate());
-        ItemMeta meta = head.getItemMeta();
-        List<String> lore = meta.getLore();
-        if (lore == null) {
-            lore = new ArrayList();
+        ItemMeta meta = icon.getItemMeta();
+        if (meta == null) {
+            return icon;
         }
 
-        String passwordReqMsg = MessageUtil.color(this.guiConfig.getString(configPath + ".password-required-lore", "&eThis warp requires a password."));
-        List<String> newLore = new ArrayList();
+        boolean isAdmin = player.hasPermission("drteleport.warps.*");
+        boolean isOwner = warps.warpManager.isOwner(player, warp);
 
-        for(String line : lore) {
+        List<String> templateLore = meta.getLore() != null ? meta.getLore() : List.of();
+        meta.setLore(expandLore(templateLore, warp, configPath, isAdmin || isOwner));
+        icon.setItemMeta(meta);
+        return icon;
+    }
+
+    /** Admin warps in the global list can use a dedicated highlight template if configured. */
+    protected String resolveItemConfigPath(WarpData warp) {
+        String basePath = getWarpItemConfigPath();
+        if (this instanceof AllWarpsGUI
+                && warp.isAdminWarp()
+                && guiConfig.isConfigurationSection("all-warps-list.admin-warp-item")) {
+            return "all-warps-list.admin-warp-item";
+        }
+        return basePath;
+    }
+
+    private List<String> expandLore(List<String> templateLore, WarpData warp, String configPath, boolean canDelete) {
+        List<String> expanded = new ArrayList<>();
+
+        for (String line : templateLore) {
             if (line.contains("%password_lore%")) {
                 if (warp.hasPassword()) {
-                    String[] parts = passwordReqMsg.split("\\\\n|\n");
-
-                    for(String part : parts) {
-                        newLore.add(line.replace("%password_lore%", part));
-                    }
+                    String msg = MessageUtil.color(
+                            guiConfig.getString(configPath + ".password-required-lore", "&eThis warp requires a password."));
+                    appendMultiline(expanded, line, "%password_lore%", msg);
                 }
             } else if (line.contains("%delete_lore%")) {
-                String deleteMsg = MessageUtil.color(this.guiConfig.getString(configPath + ".delete-lore", "&cShift + Right-Click to Delete"));
-                if (isAdmin || isOwner) {
-                    String[] parts = deleteMsg.split("\\\\n|\n");
-
-                    for(String part : parts) {
-                        newLore.add(line.replace("%delete_lore%", part));
-                    }
+                if (canDelete) {
+                    String msg = MessageUtil.color(
+                            guiConfig.getString(configPath + ".delete-lore", "&cShift + Right-Click to Delete"));
+                    appendMultiline(expanded, line, "%delete_lore%", msg);
                 }
             } else if (line.contains("%description_lore%")) {
-                String desc = warp.getDescription();
-                if (desc == null || desc.trim().isEmpty()) {
-                    newLore.add(line.replace("%description_lore%", MessageUtil.color("&#FFEB5F&l| &fServer public warp")));
-                } else {
-                    String[] words = desc.split(" ");
-                    StringBuilder currentLine = new StringBuilder("&#FFEB5F&l| &f");
-                    for (String word : words) {
-                        if (ChatColor.stripColor(MessageUtil.color(currentLine.toString())).length() + ChatColor.stripColor(MessageUtil.color(word)).length() > 30) {
-                            newLore.add(line.replace("%description_lore%", MessageUtil.color(currentLine.toString().trim())));
-                            currentLine = new StringBuilder("&#FFEB5F&l| &f").append(word).append(" ");
-                        } else {
-                            currentLine.append(word).append(" ");
-                        }
-                    }
-                    if (currentLine.length() > 0 && !currentLine.toString().equals("&#FFEB5F&l| &f")) {
-                        newLore.add(line.replace("%description_lore%", MessageUtil.color(currentLine.toString().trim())));
-                    }
-                }
+                appendWrappedDescription(expanded, line, warp.getDescription());
             } else {
-                newLore.add(line);
+                expanded.add(line);
             }
         }
 
-        meta.setLore(newLore);
-        head.setItemMeta(meta);
-        return head;
+        return expanded;
+    }
+
+    private void appendMultiline(List<String> out, String templateLine, String placeholder, String rawText) {
+        for (String part : rawText.split("\\\\n|\n")) {
+            out.add(templateLine.replace(placeholder, part));
+        }
+    }
+
+    /** Word-wraps a warp's custom description across multiple lore lines cleanly. */
+    private void appendWrappedDescription(List<String> out, String templateLine, String description) {
+        if (description == null || description.trim().isEmpty()) {
+            out.add(templateLine.replace("%description_lore%", MessageUtil.color(DESC_LINE_PREFIX + "Server public warp")));
+            return;
+        }
+
+        StringBuilder currentLine = new StringBuilder(DESC_LINE_PREFIX);
+        for (String word : description.trim().split("\\s+")) {
+            int currentVisibleLen = ChatColor.stripColor(MessageUtil.color(currentLine.toString())).length();
+            int wordVisibleLen = ChatColor.stripColor(MessageUtil.color(word)).length();
+
+            if (currentVisibleLen + wordVisibleLen > DESCRIPTION_WRAP_WIDTH && !currentLine.toString().equals(DESC_LINE_PREFIX)) {
+                out.add(templateLine.replace("%description_lore%", MessageUtil.color(currentLine.toString().trim())));
+                currentLine = new StringBuilder(DESC_LINE_PREFIX);
+            }
+
+            currentLine.append(word).append(' ');
+        }
+
+        if (!currentLine.toString().equals(DESC_LINE_PREFIX)) {
+            out.add(templateLine.replace("%description_lore%", MessageUtil.color(currentLine.toString().trim())));
+        }
     }
 }

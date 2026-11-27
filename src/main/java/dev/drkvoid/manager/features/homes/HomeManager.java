@@ -209,6 +209,12 @@ public class HomeManager {
 
             @Override
             public void run() {
+                if (!player.isOnline()) {
+                    homes.cleanupWarmup(player);
+                    cancel();
+                    return;
+                }
+
                 if (secondsLeft <= 0) {
                     // time's up — go!
                     performTeleport(player, destination, homeName);

@@ -2,50 +2,54 @@ package dev.drkvoid.manager.features.homes;
 
 import org.bukkit.Location;
 
-import java.text.SimpleDateFormat;
-import java.util.Date;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 
 /**
  * A single saved home — name, location, and when it was created.
- * Immutable once constructed (location object itself is mutable in Bukkit,
- * but we don't expose a setter so it stays stable in practice).
+ * Immutable once constructed (the Location object itself is mutable in Bukkit,
+ * but no setter is exposed so it remains stable in practice).
  */
-class HomeData {
+public class HomeData {
 
-    private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd HH:mm");
+    // Thread-safe formatter for GUI lore lines
+    private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter
+            .ofPattern("yyyy-MM-dd HH:mm")
+            .withZone(ZoneId.systemDefault());
 
     private final String name;              // display/lookup name (usually a number like "1", "2")
     private final String ownerIdentifier;   // UUID string of the player who owns it
     private final Location location;        // where this home is set
-    private final long creationTimestamp;    // epoch millis when it was created
+    private final long creationTimestamp;   // epoch millis when it was created
 
-    HomeData(String name, String ownerIdentifier, Location location, long creationTimestamp) {
+    public HomeData(String name, String ownerIdentifier, Location location, long creationTimestamp) {
         this.name = name;
         this.ownerIdentifier = ownerIdentifier;
         this.location = location;
         this.creationTimestamp = creationTimestamp;
     }
 
-    String getName() {
+    public String getName() {
         return name;
     }
 
-    String getOwnerIdentifier() {
+    public String getOwnerIdentifier() {
         return ownerIdentifier;
     }
 
-    Location getLocation() {
+    public Location getLocation() {
         return location;
     }
 
-    long getCreationTimestamp() {
+    public long getCreationTimestamp() {
         return creationTimestamp;
     }
 
     /**
      * Returns a human-readable date like "2024-03-15 14:30" for GUI lore lines.
      */
-    String getFormattedCreationDate() {
-        return DATE_FORMAT.format(new Date(creationTimestamp));
+    public String getFormattedCreationDate() {
+        return DATE_FORMAT.format(Instant.ofEpochMilli(creationTimestamp));
     }
 }
