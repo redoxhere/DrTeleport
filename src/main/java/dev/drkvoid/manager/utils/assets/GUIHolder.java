@@ -7,8 +7,15 @@ import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
+/**
+ * Base {@link InventoryHolder} for all interactive plugin GUIs,
+ * invoked by {@link dev.drkvoid.manager.managers.GUIManager}.
+ */
 public abstract class GUIHolder implements InventoryHolder {
-   public abstract @NotNull Inventory getInventory();
 
-   public abstract void onClick(Player var1, int var2, ItemStack var3, ClickType var4);
+    @Override
+    public abstract @NotNull Inventory getInventory();
+
+    /** Called when a player clicks a slot inside this GUI inventory. */
+    public abstract void onClick(Player player, int slot, ItemStack item, ClickType click);
 }

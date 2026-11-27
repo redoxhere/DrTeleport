@@ -2,293 +2,282 @@ package dev.drkvoid.manager.managers;
 
 import dev.drkvoid.manager.ReTeleport;
 import dev.drkvoid.manager.utils.ConsoleUtil;
-import java.io.File;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.util.Set;
-import java.util.logging.Logger;
+
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.Set;
+import java.util.logging.Level;
+
+/**
+ * Manages plugin configuration files, auto-repairs missing/invalid keys against JAR defaults,
+ * and handles loading and saving playerdata YAML files.
+ */
 public class ConfigManager {
-   private final ReTeleport plugin;
-   private final File dataFolder;
-   private FileConfiguration messagesConfig;
-   private FileConfiguration headManagerConfig;
-   private FileConfiguration soundsConfig;
-   private FileConfiguration guiHomesConfig;
-   private FileConfiguration guiWarpsConfig;
-   private FileConfiguration guiTpaConfig;
-   private FileConfiguration guiTeamsConfig;
-   private FileConfiguration homesConfig;
-   private File homesFile;
-   private FileConfiguration warpsConfig;
-   private File warpsFile;
-   private FileConfiguration signaturesConfig;
-   private File signaturesFile;
 
-   public ConfigManager(ReTeleport plugin) {
-      this.plugin = plugin;
-      this.dataFolder = plugin.getDataFolder();
-      this.loadAllConfigs();
-   }
+    private final ReTeleport plugin;
+    private final File dataFolder;
 
-   public void loadAllConfigs() {
-      ConsoleUtil.clearValidationLog();
-      this.plugin.saveDefaultConfig();
-      this.plugin.reloadConfig();
-      this.messagesConfig = this.loadAndValidateResource("messages.yml");
-      this.headManagerConfig = this.loadAndValidateResource("headmanager.yml");
-      this.soundsConfig = this.loadAndValidateResource("sounds.yml");
-      this.guiHomesConfig = this.loadAndValidateResource("gui/homes.yml");
-      this.guiWarpsConfig = this.loadAndValidateResource("gui/warps.yml");
-      this.guiTpaConfig = this.loadAndValidateResource("gui/tpa.yml");
-      File playerDataFolder = new File(this.dataFolder, "playerdata");
-      if (!playerDataFolder.exists()) {
-         playerDataFolder.mkdirs();
-      }
+    // --- resource configs (validated against bundled defaults) ---
+    private FileConfiguration messagesConfig;
+    private FileConfiguration headManagerConfig;
+    private FileConfiguration soundsConfig;
+    private FileConfiguration guiHomesConfig;
+    private FileConfiguration guiWarpsConfig;
+    private FileConfiguration guiTpaConfig;
 
-      this.homesFile = new File(playerDataFolder, "homes.yml");
-      this.warpsFile = new File(playerDataFolder, "warps.yml");
-      this.signaturesFile = new File(playerDataFolder, "signatures.yml");
-      this.homesConfig = this.loadOrCreateDataFile(this.homesFile);
-      this.warpsConfig = this.loadOrCreateDataFile(this.warpsFile);
-      this.signaturesConfig = this.loadOrCreateDataFile(this.signaturesFile);
-   }
+    // --- persistent playerdata configs ---
+    private FileConfiguration homesConfig;
+    private File homesFile;
+    private FileConfiguration warpsConfig;
+    private File warpsFile;
+    private FileConfiguration signaturesConfig;
+    private File signaturesFile;
 
-   public void reloadAllConfigs() {
-      this.loadAllConfigs();
 
-      try {
-         this.homesConfig.load(this.homesFile);
-         this.warpsConfig.load(this.warpsFile);
-         this.signaturesConfig.load(this.signaturesFile);
-      } catch (Exception e) {
-         ConsoleUtil.logValidationFatal("playerdata", "Failed to reload player data: " + e.getMessage());
-      }
+    public ConfigManager(ReTeleport plugin) {
+        this.plugin = plugin;
+        this.dataFolder = plugin.getDataFolder();
+        loadAllConfigs();
+    }
 
-   }
 
-   private FileConfiguration loadAndValidateResource(String resourcePath) {
-      File file = new File(this.dataFolder, resourcePath);
-      if (!file.exists()) {
-         this.plugin.saveResource(resourcePath, false);
-      }
+    // ========================================================================
+    //  Loading & reloading
+    // ========================================================================
 
-      FileConfiguration defaultConfig = new YamlConfiguration();
+    /** Loads all configuration and playerdata files, validating resource YAML files against defaults. */
+    public void loadAllConfigs() {
+        ConsoleUtil.clearValidationLog();
 
-      try {
-         InputStream stream;
-         label96: {
-            stream = this.plugin.getResource(resourcePath);
+        plugin.saveDefaultConfig();
+        plugin.reloadConfig();
 
-            YamlConfiguration var6;
+        messagesConfig = loadAndValidateResource("messages.yml");
+        headManagerConfig = loadAndValidateResource("headmanager.yml");
+        soundsConfig = loadAndValidateResource("sounds.yml");
+        guiHomesConfig = loadAndValidateResource("gui/homes.yml");
+        guiWarpsConfig = loadAndValidateResource("gui/warps.yml");
+        guiTpaConfig = loadAndValidateResource("gui/tpa.yml");
+
+        File playerDataFolder = new File(dataFolder, "playerdata");
+        if (!playerDataFolder.exists()) {
+            playerDataFolder.mkdirs();
+        }
+
+        homesFile = new File(playerDataFolder, "homes.yml");
+        warpsFile = new File(playerDataFolder, "warps.yml");
+        signaturesFile = new File(playerDataFolder, "signatures.yml");
+
+        homesConfig = loadOrCreateDataFile(homesFile);
+        warpsConfig = loadOrCreateDataFile(warpsFile);
+        signaturesConfig = loadOrCreateDataFile(signaturesFile);
+    }
+
+    /** Reloads all configurations and playerdata files from disk. */
+    public void reloadAllConfigs() {
+        loadAllConfigs();
+    }
+
+
+    // ========================================================================
+    //  Resource loading & validation against JAR defaults
+    // ========================================================================
+
+    private FileConfiguration loadAndValidateResource(String resourcePath) {
+        File file = new File(dataFolder, resourcePath);
+        if (!file.exists()) {
+            plugin.saveResource(resourcePath, false);
+        }
+
+        FileConfiguration defaultConfig = loadDefaultResource(resourcePath);
+
+        FileConfiguration userConfig = new YamlConfiguration();
+        try {
+            userConfig.load(file);
+        } catch (InvalidConfigurationException e) {
+            ConsoleUtil.logValidationFatal(resourcePath, "YAML syntax error. " + e.getMessage());
+            return defaultConfig;
+        } catch (IOException e) {
+            ConsoleUtil.logValidationFatal(resourcePath, "Could not read file. " + e.getMessage());
+            return defaultConfig;
+        }
+
+        if (validateAndFix(userConfig, defaultConfig, resourcePath, "")) {
             try {
-               InputStreamReader reader = new InputStreamReader(stream);
+                userConfig.save(file);
+                ConsoleUtil.info("Saved auto-fixed configuration to " + resourcePath);
+            } catch (IOException e) {
+                ConsoleUtil.error("Failed to save auto-fixed config: " + resourcePath);
+            }
+        }
 
-               label79: {
-                  try {
-                     if (stream == null) {
-                        ConsoleUtil.severe("Could not find default resource " + resourcePath + " in JAR. This is a plugin error.");
-                        var6 = new YamlConfiguration();
-                        break label79;
-                     }
+        return userConfig;
+    }
 
-                     defaultConfig.load(reader);
-                  } catch (Throwable var13) {
-                     try {
-                        reader.close();
-                     } catch (Throwable var9) {
-                        var13.addSuppressed(var9);
-                     }
+    private FileConfiguration loadDefaultResource(String resourcePath) {
+        FileConfiguration defaultConfig = new YamlConfiguration();
 
-                     throw var13;
-                  }
-
-                  reader.close();
-                  break label96;
-               }
-
-               reader.close();
-            } catch (Throwable var14) {
-               if (stream != null) {
-                  try {
-                     stream.close();
-                  } catch (Throwable var8) {
-                     var14.addSuppressed(var8);
-                  }
-               }
-
-               throw var14;
+        try (InputStream stream = plugin.getResource(resourcePath)) {
+            if (stream == null) {
+                ConsoleUtil.severe("Could not find default resource " + resourcePath + " in JAR. This is a plugin error.");
+                return defaultConfig;
             }
 
-            if (stream != null) {
-               stream.close();
+            try (InputStreamReader reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
+                defaultConfig.load(reader);
             }
+        } catch (Exception e) {
+            ConsoleUtil.severe("Could not load default config " + resourcePath + " from JAR. This is a plugin error.");
+            plugin.getLogger().log(Level.SEVERE, "Failed reading bundled resource: " + resourcePath, e);
+        }
 
-            return var6;
-         }
+        return defaultConfig;
+    }
 
-         if (stream != null) {
-            stream.close();
-         }
-      } catch (Exception var15) {
-         ConsoleUtil.severe("Could not load default config " + resourcePath + " from JAR. This is a plugin error.");
-         return new YamlConfiguration();
-      }
+    private boolean validateAndFix(ConfigurationSection userConfig, ConfigurationSection defaultConfig,
+                                   String file, String path) {
+        Set<String> defaultKeys = defaultConfig.getKeys(false);
+        if (defaultKeys.isEmpty() && path.isEmpty()) {
+            return false;
+        }
 
-      FileConfiguration userConfig = new YamlConfiguration();
+        boolean modified = false;
 
-      try {
-         userConfig.load(file);
-      } catch (InvalidConfigurationException e) {
-         ConsoleUtil.logValidationFatal(resourcePath, "YAML syntax error. " + e.getMessage());
-         return defaultConfig;
-      } catch (IOException e) {
-         ConsoleUtil.logValidationFatal(resourcePath, "Could not read file. " + e.getMessage());
-         return defaultConfig;
-      }
-
-      boolean modified = this.validateAndFix(userConfig, defaultConfig, resourcePath, "");
-      if (modified) {
-         try {
-            userConfig.save(file);
-            ConsoleUtil.info("Saved auto-fixed configuration to " + resourcePath);
-         } catch (IOException var10) {
-            ConsoleUtil.error("Failed to save auto-fixed config: " + resourcePath);
-         }
-      }
-
-      return userConfig;
-   }
-
-   private boolean validateAndFix(ConfigurationSection userConfig, ConfigurationSection defaultConfig, String file, String path) {
-      boolean modified = false;
-      Set<String> defaultKeys = defaultConfig.getKeys(false);
-      if (defaultKeys.isEmpty() && path.isEmpty()) {
-         return false;
-      } else {
-         for(String key : defaultKeys) {
+        for (String key : defaultKeys) {
             String fullPath = path.isEmpty() ? key : path + "." + key;
+
             if (!userConfig.contains(key)) {
-               userConfig.set(key, defaultConfig.get(key));
-               ConsoleUtil.logValidationFix(file, fullPath, "Missing setting, restored from default.");
-               modified = true;
-            } else if (defaultConfig.isConfigurationSection(key)) {
-               if (userConfig.isConfigurationSection(key)) {
-                  if (this.validateAndFix(userConfig.getConfigurationSection(key), defaultConfig.getConfigurationSection(key), file, fullPath)) {
-                     modified = true;
-                  }
-               } else {
-                  userConfig.set(key, defaultConfig.get(key));
-                  ConsoleUtil.logValidationError(file, fullPath, "Invalid type (should be a section), reset to default.");
-                  modified = true;
-               }
-            } else if (userConfig.isConfigurationSection(key)) {
-               userConfig.set(key, defaultConfig.get(key));
-               ConsoleUtil.logValidationError(file, fullPath, "Invalid type (should be a value), reset to default.");
-               modified = true;
-            } else if (!this.isSimilarType(userConfig.get(key), defaultConfig.get(key))) {
-               userConfig.set(key, defaultConfig.get(key));
-               ConsoleUtil.logValidationError(file, fullPath, "Invalid value type, reset to default.");
-               modified = true;
+                userConfig.set(key, defaultConfig.get(key));
+                ConsoleUtil.logValidationFix(file, fullPath, "Missing setting, restored from default.");
+                modified = true;
+                continue;
             }
-         }
 
-         return modified;
-      }
-   }
+            if (defaultConfig.isConfigurationSection(key)) {
+                if (!userConfig.isConfigurationSection(key)) {
+                    userConfig.set(key, defaultConfig.get(key));
+                    ConsoleUtil.logValidationError(file, fullPath, "Invalid type (should be a section), reset to default.");
+                    modified = true;
+                    continue;
+                }
 
-   private boolean isSimilarType(Object user, Object def) {
-      if (user != null && def != null) {
-         if (user.getClass().equals(def.getClass())) {
+                ConfigurationSection userSub = userConfig.getConfigurationSection(key);
+                ConfigurationSection defSub = defaultConfig.getConfigurationSection(key);
+                if (userSub != null && defSub != null && validateAndFix(userSub, defSub, file, fullPath)) {
+                    modified = true;
+                }
+            } else if (userConfig.isConfigurationSection(key)) {
+                userConfig.set(key, defaultConfig.get(key));
+                ConsoleUtil.logValidationError(file, fullPath, "Invalid type (should be a value), reset to default.");
+                modified = true;
+            } else if (!isSimilarType(userConfig.get(key), defaultConfig.get(key))) {
+                userConfig.set(key, defaultConfig.get(key));
+                ConsoleUtil.logValidationError(file, fullPath, "Invalid value type, reset to default.");
+                modified = true;
+            }
+        }
+
+        return modified;
+    }
+
+    private boolean isSimilarType(Object userValue, Object defaultValue) {
+        if (userValue == null || defaultValue == null) {
+            return false;
+        }
+        if (userValue.getClass().equals(defaultValue.getClass())) {
             return true;
-         } else {
-            return user instanceof Number && def instanceof Number;
-         }
-      } else {
-         return false;
-      }
-   }
+        }
+        return userValue instanceof Number && defaultValue instanceof Number;
+    }
 
-   private FileConfiguration loadOrCreateDataFile(File file) {
-      if (!file.exists()) {
-         try {
-            file.createNewFile();
-         } catch (IOException e) {
-            this.plugin.getLogger().severe("Could not create " + file.getName() + "!");
-            e.printStackTrace();
-         }
-      }
 
-      try {
-         return YamlConfiguration.loadConfiguration(file);
-      } catch (Exception e) {
-         Logger var10000 = this.plugin.getLogger();
-         String var10001 = file.getName();
-         var10000.severe("Could not load " + var10001 + "! Creating a new one. " + e.getMessage());
-         return new YamlConfiguration();
-      }
-   }
+    // ========================================================================
+    //  Playerdata file helpers
+    // ========================================================================
 
-   private void saveConfig(FileConfiguration config, File file) {
-      try {
-         config.save(file);
-      } catch (IOException e) {
-         this.plugin.getLogger().severe("Could not save " + file.getName() + "!");
-         e.printStackTrace();
-      }
+    private FileConfiguration loadOrCreateDataFile(File file) {
+        if (!file.exists()) {
+            try {
+                file.createNewFile();
+            } catch (IOException e) {
+                plugin.getLogger().log(Level.SEVERE, "Could not create " + file.getName() + "!", e);
+            }
+        }
 
-   }
+        try {
+            return YamlConfiguration.loadConfiguration(file);
+        } catch (Exception e) {
+            plugin.getLogger().severe("Could not load " + file.getName() + "! Creating a new one. " + e.getMessage());
+            return new YamlConfiguration();
+        }
+    }
 
-   public FileConfiguration getMessagesConfig() {
-      return this.messagesConfig;
-   }
+    private void saveConfig(FileConfiguration config, File file) {
+        try {
+            config.save(file);
+        } catch (IOException e) {
+            plugin.getLogger().log(Level.SEVERE, "Could not save " + file.getName() + "!", e);
+        }
+    }
 
-   public FileConfiguration getHeadManagerConfig() {
-      return this.headManagerConfig;
-   }
 
-   public FileConfiguration getSoundsConfig() {
-      return this.soundsConfig;
-   }
+    // ========================================================================
+    //  Accessors
+    // ========================================================================
 
-   public FileConfiguration getGuiHomesConfig() {
-      return this.guiHomesConfig;
-   }
+    public FileConfiguration getMessagesConfig() {
+        return messagesConfig;
+    }
 
-   public FileConfiguration getGuiWarpsConfig() {
-      return this.guiWarpsConfig;
-   }
+    public FileConfiguration getHeadManagerConfig() {
+        return headManagerConfig;
+    }
 
-   public FileConfiguration getGuiTpaConfig() {
-      return this.guiTpaConfig;
-   }
+    public FileConfiguration getSoundsConfig() {
+        return soundsConfig;
+    }
 
-   public FileConfiguration getHomesConfig() {
-      return this.homesConfig;
-   }
+    public FileConfiguration getGuiHomesConfig() {
+        return guiHomesConfig;
+    }
 
-   public void saveHomesConfig() {
-      this.saveConfig(this.homesConfig, this.homesFile);
-   }
+    public FileConfiguration getGuiWarpsConfig() {
+        return guiWarpsConfig;
+    }
 
-   public FileConfiguration getWarpsConfig() {
-      return this.warpsConfig;
-   }
+    public FileConfiguration getGuiTpaConfig() {
+        return guiTpaConfig;
+    }
 
-   public void saveWarpsConfig() {
-      this.saveConfig(this.warpsConfig, this.warpsFile);
-   }
+    public FileConfiguration getHomesConfig() {
+        return homesConfig;
+    }
 
-   public FileConfiguration getSignaturesConfig() {
-      return this.signaturesConfig;
-   }
+    public void saveHomesConfig() {
+        saveConfig(homesConfig, homesFile);
+    }
 
-   public void saveSignaturesConfig() {
-      this.saveConfig(this.signaturesConfig, this.signaturesFile);
-   }
+    public FileConfiguration getWarpsConfig() {
+        return warpsConfig;
+    }
+
+    public void saveWarpsConfig() {
+        saveConfig(warpsConfig, warpsFile);
+    }
+
+    public FileConfiguration getSignaturesConfig() {
+        return signaturesConfig;
+    }
+
+    public void saveSignaturesConfig() {
+        saveConfig(signaturesConfig, signaturesFile);
+    }
 }

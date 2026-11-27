@@ -7,77 +7,77 @@ import dev.drkvoid.manager.features.homes.Homes;
 import dev.drkvoid.manager.features.others.RandomTeleport;
 import dev.drkvoid.manager.features.teleport.Teleport;
 import dev.drkvoid.manager.features.warps.Warps;
+
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.configuration.file.FileConfiguration;
 
+/**
+ * Enables configured plugin features and binds their commands and tab completers.
+ */
 public class CommandManager {
-   private final ReTeleport plugin;
-   private final FileConfiguration config;
 
-   public CommandManager(ReTeleport plugin) {
-      this.plugin = plugin;
-      this.config = plugin.getConfig();
-      this.registerFeatures();
-   }
+    private final ReTeleport plugin;
+    private final FileConfiguration config;
 
-   private void registerFeatures() {
-      if (config.getBoolean("homes.enabled", true)) {
-         Homes homesFeature = new Homes(this.plugin);
-         plugin.setHomesFeature(homesFeature);
+    public CommandManager(ReTeleport plugin) {
+        this.plugin = plugin;
+        this.config = plugin.getConfig();
+        registerFeatures();
+    }
 
-         String[] cmds = {"homes", "delhome", "home", "adminhome"};
-         for (String cmd: cmds) registerCommand(cmd, homesFeature, homesFeature);
 
-         plugin.getLogger().info("Homes feature has been enabled.");
-      }
+    // ========================================================================
+    //  Feature & command registration
+    // ========================================================================
 
-      if (config.getBoolean("warps.enabled", true)) {
-         Warps warpsFeature = new Warps(this.plugin);
-         plugin.setWarpsFeature(warpsFeature);
+    private void registerFeatures() {
+        if (config.getBoolean("homes.enabled", true)) {
+            Homes homesFeature = new Homes(plugin);
+            plugin.setHomesFeature(homesFeature);
+            registerCommands(homesFeature, homesFeature, "homes", "delhome", "home", "adminhome");
+            plugin.getLogger().info("Homes feature has been enabled.");
+        }
 
-         String[] cmds = {"warp", "warps", "setwarp", "delwarp"};
-         for (String cmd: cmds) registerCommand(cmd, warpsFeature, warpsFeature);
+        if (config.getBoolean("warps.enabled", true)) {
+            Warps warpsFeature = new Warps(plugin);
+            plugin.setWarpsFeature(warpsFeature);
+            registerCommands(warpsFeature, warpsFeature, "warp", "warps", "setwarp", "delwarp");
+            plugin.getLogger().info("Warps feature has been enabled.");
+        }
 
-         plugin.getLogger().info("Warps feature has been enabled.");
-      }
+        if (config.getBoolean("teleport.enabled", true)) {
+            Teleport teleportFeature = new Teleport(plugin);
+            plugin.setTeleportFeature(teleportFeature);
+            registerCommands(teleportFeature, teleportFeature,
+                    "tpa", "tpahere", "tpahereall", "tpaccept", "tpdeny", "tpacancel", "tpatoggle", "back");
+            plugin.getLogger().info("Teleport feature has been enabled.");
+        }
 
-      if (config.getBoolean("teleport.enabled", true)) {
-         Teleport teleportFeature = new Teleport(this.plugin);
-         plugin.setTeleportFeature(teleportFeature);
+        if (config.getBoolean("rtp.enabled", true)) {
+            RandomTeleport rtpFeature = new RandomTeleport(plugin);
+            registerCommands(rtpFeature, rtpFeature, "rtp");
+            plugin.getLogger().info("Random Teleport (RTP) feature has been enabled.");
+        }
 
-         String[] cmds = {"tpa", "tpahere", "tpahereall", "tpaccept", "tpdeny", "tpacancel", "tpatoggle", "back"};
-         for (String cmd: cmds) registerCommand(cmd, teleportFeature, teleportFeature);
+        ImportCommand importCmd = new ImportCommand(plugin);
+        registerCommands(importCmd, importCmd, "import");
 
-         plugin.getLogger().info("Teleport feature has been enabled.");
-      }
+        DrTeleportCommand mainCmd = new DrTeleportCommand(plugin);
+        registerCommands(mainCmd, mainCmd, "drteleport");
+    }
 
-      if (config.getBoolean("rtp.enabled", true)) {
-         RandomTeleport rtpFeature = new RandomTeleport(this.plugin);
+    private void registerCommands(CommandExecutor executor, TabCompleter completer, String... names) {
+        for (String name : names) {
+            PluginCommand command = plugin.getCommand(name);
+            if (command == null) {
+                plugin.getLogger().warning("Could not register command '" + name + "'. Make sure it is in plugin.yml!");
+                continue;
+            }
 
-         registerCommand("rtp", rtpFeature, rtpFeature);
-
-         plugin.getLogger().info("Random Teleport (RTP) feature has been enabled.");
-      }
-
-      ImportCommand importCmd = new ImportCommand(this.plugin);
-      registerCommand("import", importCmd, importCmd);
-
-      DrTeleportCommand mainCommand = new DrTeleportCommand(this.plugin);
-      registerCommand("drteleport", mainCommand, mainCommand);
-
-   }
-
-   private void registerCommand(String name, CommandExecutor executor, TabCompleter completer) {
-      PluginCommand command = plugin.getCommand(name);
-
-      if (command == null) {
-         plugin.getLogger().warning("Could not register command '" + name + "'. Make sure it is in plugin.yml!");
-         return;
-      }
-
-      command.setExecutor(executor);
-      command.setTabCompleter(completer);
-   }
+            command.setExecutor(executor);
+            command.setTabCompleter(completer);
+        }
+    }
 }

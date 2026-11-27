@@ -44,8 +44,8 @@ class ReportIssues {
             payload = payload.substring(0, MAX_REPORT_LENGTH) + "...";
         }
 
-        // DiscordWebhook embeds the string inside raw JSON without escaping, so sanitize it here
-        webhook.sendMessage(escapeJson(payload));
+        // DiscordWebhook handles JSON escaping internally
+        webhook.sendMessage(payload);
         cooldownExpiry = now.plusSeconds(COOLDOWN_SECONDS);
         sender.sendMessage("§aIssue reported to developer.");
     }
@@ -61,26 +61,5 @@ class ReportIssues {
             return minutes + " minutes.";
         }
         return seconds + " seconds.";
-    }
-
-    /** Escapes control characters, backslashes, and quotes so JSON payload stays valid. */
-    private static String escapeJson(String input) {
-        StringBuilder sb = new StringBuilder(input.length());
-        for (int i = 0; i < input.length(); i++) {
-            char c = input.charAt(i);
-            switch (c) {
-                case '\\' -> sb.append("\\\\");
-                case '"' -> sb.append("\\\"");
-                case '\n' -> sb.append("\\n");
-                case '\r' -> sb.append("\\r");
-                case '\t' -> sb.append("\\t");
-                default -> {
-                    if (c >= 0x20) {
-                        sb.append(c);
-                    }
-                }
-            }
-        }
-        return sb.toString();
     }
 }

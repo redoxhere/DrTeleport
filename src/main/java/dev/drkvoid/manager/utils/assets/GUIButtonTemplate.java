@@ -5,10 +5,7 @@ import dev.drkvoid.manager.managers.ConfigManager;
 import dev.drkvoid.manager.managers.HeadManager;
 import dev.drkvoid.manager.utils.ConsoleUtil;
 import dev.drkvoid.manager.utils.MessageUtil;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
@@ -19,160 +16,202 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.SkullMeta;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Builds and caches GUI button templates from gui/homes.yml, gui/warps.yml, and gui/tpa.yml,
+ * substituting runtime placeholders and custom head textures.
+ */
 public class GUIButtonTemplate {
-   private final ReTeleport plugin;
-   private final ConfigManager configManager;
-   private final HeadManager headManager;
-   private final Map<String, ButtonTemplate> templateCache;
 
-   public GUIButtonTemplate(ReTeleport plugin, ConfigManager configManager) {
-      this.plugin = plugin;
-      this.configManager = configManager;
-      this.headManager = plugin.getHeadManager();
-      this.templateCache = new HashMap<>();
-   }
+    private final ReTeleport plugin;
+    private final ConfigManager configManager;
+    private final HeadManager headManager;
+    private final Map<String, ButtonTemplate> templateCache = new ConcurrentHashMap<>();
 
-   public ItemStack createButton(String configType, String buttonPath, Player player, String... placeholders) {
-      return this.createButton(configType, buttonPath, player, (OfflinePlayer)null, placeholders);
-   }
+    public GUIButtonTemplate(ReTeleport plugin, ConfigManager configManager) {
+        this.plugin = plugin;
+        this.configManager = configManager;
+        this.headManager = plugin.getHeadManager();
+    }
 
-   public ItemStack createButton(String configType, String buttonPath, Player player, OfflinePlayer target, String... placeholders) {
-      FileConfiguration guiConfig;
-      if (configType.equals("homes")) {
-         guiConfig = this.configManager.getGuiHomesConfig();
-      } else if (configType.equals("warps")) {
-         guiConfig = this.configManager.getGuiWarpsConfig();
-      } else {
-         guiConfig = this.configManager.getGuiTpaConfig();
-      }
 
-      ConfigurationSection config = guiConfig.getConfigurationSection(buttonPath);
-      if (config == null) {
-         ConsoleUtil.warn(String.format("Button path '%s' in %s GUI config is missing.", buttonPath, configType));
-         return new ItemStack(Material.STONE);
-      } else {
-         String materialName = config.getString("material", "STONE");
-         ItemStack item = this.getItemFromMaterial(materialName, player, target);
-         if (item == null) {
+    // ========================================================================
+    //  Button construction
+    // ========================================================================
+
+    public ItemStack createButton(String configType, String buttonPath, Player player, String... placeholders) {
+        return createButton(configType, buttonPath, player, null, placeholders);
+    }
+
+    public ItemStack createButton(String configType, String buttonPath, Player player,
+                                  OfflinePlayer target, String... placeholders) {
+        ButtonTemplate template = getOrLoadTemplate(configType, buttonPath);
+        if (template == null) {
             return new ItemStack(Material.STONE);
-         } else {
-            ItemMeta meta = item.getItemMeta();
-            String name = config.getString("name", "");
-            name = this.processPlaceholders(name, placeholders);
-            meta.setDisplayName(MessageUtil.color(name));
-            List<String> lore = config.getStringList("lore");
-            if (!lore.isEmpty()) {
-               List<String> processedLore = new ArrayList();
+        }
 
-               for(String loreItem : lore) {
-                  String processed = this.processPlaceholders(loreItem, placeholders);
-                  processedLore.add(MessageUtil.color(processed));
-               }
-
-               meta.setLore(processedLore);
-            }
-
-            if (config.getBoolean("glow", false)) {
-               this.addGlow(meta);
-            }
-
-            item.setItemMeta(meta);
+        ItemStack item = createBaseItem(template.getMaterial(), player, target);
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) {
             return item;
-         }
-      }
-   }
+        }
 
-   private ItemStack getItemFromMaterial(String materialName, Player player, OfflinePlayer target) {
-      if (materialName.equalsIgnoreCase("PLAYER")) {
-         ItemStack head = new ItemStack(Material.PLAYER_HEAD);
-         SkullMeta meta = (SkullMeta)head.getItemMeta();
-         meta.setOwningPlayer(player);
-         head.setItemMeta(meta);
-         return head;
-      } else if (materialName.equalsIgnoreCase("TARGET")) {
-         ItemStack head = new ItemStack(Material.PLAYER_HEAD);
-         if (target != null) {
-            SkullMeta meta = (SkullMeta)head.getItemMeta();
-            meta.setOwningPlayer(target);
-            head.setItemMeta(meta);
-         }
+        meta.setDisplayName(MessageUtil.color(applyPlaceholders(template.getName(), placeholders)));
 
-         return head;
-      } else if (!materialName.startsWith("HM:") && !materialName.startsWith("Head:")) {
-         if (materialName.startsWith("HEAD_MANAGER_")) {
-            return this.headManager.getHead(materialName.replace("HEAD_MANAGER_", ""));
-         } else {
-            Material material = Material.matchMaterial(materialName);
-            if (material == null) {
-               this.plugin.getLogger().warning("Unknown material: " + materialName + ". Defaulting to STONE.");
-               return new ItemStack(Material.STONE);
-            } else {
-               return new ItemStack(material);
+        List<String> templateLore = template.getLore();
+        if (!templateLore.isEmpty()) {
+            List<String> processedLore = new ArrayList<>(templateLore.size());
+            for (String line : templateLore) {
+                processedLore.add(MessageUtil.color(applyPlaceholders(line, placeholders)));
             }
-         }
-      } else {
-         String headKey = materialName.substring(materialName.indexOf(":") + 1);
-         return this.headManager.getHead(headKey);
-      }
-   }
+            meta.setLore(processedLore);
+        }
 
-   private void addGlow(ItemMeta meta) {
-      List<String> lore = meta.getLore();
-      if (lore == null) {
-         lore = new ArrayList();
-      }
+        if (template.isGlow()) {
+            addGlow(meta);
+        }
 
-      String var10001 = String.valueOf(ChatColor.RESET);
-      lore.add(var10001 + String.valueOf(ChatColor.WHITE));
-      meta.setLore(lore);
-   }
+        item.setItemMeta(meta);
+        return item;
+    }
 
-   private String processPlaceholders(String text, String... placeholders) {
-      if (text != null && placeholders.length != 0) {
-         for(int i = 0; i < placeholders.length; i += 2) {
-            if (i + 1 < placeholders.length) {
-               text = text.replace(placeholders[i], placeholders[i + 1]);
+    /** Clears cached GUI button definitions so /drteleport reload picks up edited layouts. */
+    public void clearCache() {
+        templateCache.clear();
+        ConsoleUtil.info("GUI Button cache cleared.");
+    }
+
+
+    // ========================================================================
+    //  Internal helpers
+    // ========================================================================
+
+    private ButtonTemplate getOrLoadTemplate(String configType, String buttonPath) {
+        String cacheKey = configType + ":" + buttonPath;
+        ButtonTemplate cached = templateCache.get(cacheKey);
+        if (cached != null) {
+            return cached;
+        }
+
+        FileConfiguration guiConfig = resolveGuiConfig(configType);
+        ConfigurationSection section = guiConfig != null ? guiConfig.getConfigurationSection(buttonPath) : null;
+        if (section == null) {
+            ConsoleUtil.warn(String.format("Button path '%s' in %s GUI config is missing.", buttonPath, configType));
+            return null;
+        }
+
+        ButtonTemplate loaded = new ButtonTemplate(
+                section.getString("material", "STONE"),
+                section.getString("name", ""),
+                List.copyOf(section.getStringList("lore")),
+                section.getBoolean("glow", false)
+        );
+        templateCache.put(cacheKey, loaded);
+        return loaded;
+    }
+
+    private FileConfiguration resolveGuiConfig(String configType) {
+        return switch (configType) {
+            case "homes" -> configManager.getGuiHomesConfig();
+            case "warps" -> configManager.getGuiWarpsConfig();
+            default -> configManager.getGuiTpaConfig();
+        };
+    }
+
+    private ItemStack createBaseItem(String materialName, Player player, OfflinePlayer target) {
+        if (materialName.equalsIgnoreCase("PLAYER")) {
+            ItemStack head = new ItemStack(Material.PLAYER_HEAD);
+            if (head.getItemMeta() instanceof SkullMeta meta) {
+                meta.setOwningPlayer(player);
+                head.setItemMeta(meta);
             }
-         }
+            return head;
+        }
 
-         return text;
-      } else {
-         return text;
-      }
-   }
+        if (materialName.equalsIgnoreCase("TARGET")) {
+            ItemStack head = new ItemStack(Material.PLAYER_HEAD);
+            if (target != null && head.getItemMeta() instanceof SkullMeta meta) {
+                meta.setOwningPlayer(target);
+                head.setItemMeta(meta);
+            }
+            return head;
+        }
 
-   public void clearCache() {
-      this.templateCache.clear();
-      ConsoleUtil.info("GUI Button cache cleared.");
-   }
+        if (materialName.startsWith("HM:") || materialName.startsWith("Head:")) {
+            String headKey = materialName.substring(materialName.indexOf(':') + 1);
+            return headManager.getHead(headKey);
+        }
 
-   public static class ButtonTemplate {
-      private final String material;
-      private final String name;
-      private final List<String> lore;
-      private final boolean glow;
+        if (materialName.startsWith("HEAD_MANAGER_")) {
+            String headKey = materialName.substring("HEAD_MANAGER_".length());
+            return headManager.getHead(headKey);
+        }
 
-      public ButtonTemplate(String material, String name, List<String> lore, boolean glow) {
-         this.material = material;
-         this.name = name;
-         this.lore = lore;
-         this.glow = glow;
-      }
+        Material material = Material.matchMaterial(materialName);
+        if (material == null) {
+            plugin.getLogger().warning("Unknown material: " + materialName + ". Defaulting to STONE.");
+            return new ItemStack(Material.STONE);
+        }
 
-      public String getMaterial() {
-         return this.material;
-      }
+        return new ItemStack(material);
+    }
 
-      public String getName() {
-         return this.name;
-      }
+    private void addGlow(ItemMeta meta) {
+        List<String> lore = meta.getLore();
+        List<String> updated = lore != null ? new ArrayList<>(lore) : new ArrayList<>();
+        updated.add(ChatColor.RESET.toString() + ChatColor.WHITE);
+        meta.setLore(updated);
+    }
 
-      public List<String> getLore() {
-         return this.lore;
-      }
+    private String applyPlaceholders(String text, String... placeholders) {
+        if (text == null || placeholders == null || placeholders.length == 0) {
+            return text;
+        }
 
-      public boolean isGlow() {
-         return this.glow;
-      }
-   }
+        String result = text;
+        for (int i = 0; i + 1 < placeholders.length; i += 2) {
+            String key = placeholders[i];
+            if (key != null) {
+                String value = placeholders[i + 1] != null ? placeholders[i + 1] : "";
+                result = result.replace(key, value);
+            }
+        }
+        return result;
+    }
+
+    /** Immutable cached snapshot of a configured GUI button. */
+    public static class ButtonTemplate {
+
+        private final String material;
+        private final String name;
+        private final List<String> lore;
+        private final boolean glow;
+
+        public ButtonTemplate(String material, String name, List<String> lore, boolean glow) {
+            this.material = material;
+            this.name = name;
+            this.lore = lore;
+            this.glow = glow;
+        }
+
+        public String getMaterial() {
+            return material;
+        }
+
+        public String getName() {
+            return name;
+        }
+
+        public List<String> getLore() {
+            return lore;
+        }
+
+        public boolean isGlow() {
+            return glow;
+        }
+    }
 }

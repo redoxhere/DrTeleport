@@ -10,10 +10,7 @@ import net.md_5.bungee.api.chat.TextComponent;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.bukkit.Material;
-import org.bukkit.Tag;
 import org.bukkit.World;
-import org.bukkit.block.Block;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -334,7 +331,7 @@ public class RandomTeleport implements CommandExecutor, TabCompleter, Listener {
 
         int surfaceY = world.getHighestBlockYAt(x, z);
         Location candidate = new Location(world, x + 0.5, surfaceY + 1.0, z + 0.5);
-        return isRtpSafe(candidate) ? candidate : null;
+        return SafeTP.isSafe(candidate) ? candidate : null;
     }
 
     /**
@@ -344,27 +341,11 @@ public class RandomTeleport implements CommandExecutor, TabCompleter, Listener {
     private Location findNetherStandingLocation(World world, int x, int z) {
         for (int y = 120; y >= 32; y--) {
             Location candidate = new Location(world, x + 0.5, y, z + 0.5);
-            if (isRtpSafe(candidate)) {
+            if (SafeTP.isSafe(candidate)) {
                 return candidate;
             }
         }
         return null;
-    }
-
-    /** Checks SafeTP rules and also rejects dangerous floor blocks like magma or cacti. */
-    private boolean isRtpSafe(Location location) {
-        if (!SafeTP.isSafe(location)) {
-            return false;
-        }
-
-        Block floor = location.clone().subtract(0.0, 1.0, 0.0).getBlock();
-        Material floorType = floor.getType();
-
-        return floorType != Material.MAGMA_BLOCK
-                && floorType != Material.CACTUS
-                && floorType != Material.CAMPFIRE
-                && !Tag.CAMPFIRES.isTagged(floorType)
-                && floorType != Material.POWDER_SNOW;
     }
 
 

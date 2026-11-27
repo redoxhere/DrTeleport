@@ -28,6 +28,7 @@ class ReloadCommand {
 
         try {
             plugin.getConfigManager().reloadAllConfigs();
+            plugin.getHeadManager().reload();
             plugin.getGuiButtonTemplate().clearCache();
 
             if (plugin.getHomesFeature() != null) {
